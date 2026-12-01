@@ -2993,6 +2993,9 @@ void ASTVisitor::OutputCXXConversionDecl(clang::CXXConversionDecl const* d,
   }
 
   unsigned int flags = FH_Returns;
+  if (this->Opts.CastXml && d->isExplicit()) {
+    flags |= FH_Explicit;
+  }
   if (d->isConst()) {
     flags |= FH_Const;
   }
