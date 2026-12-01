@@ -2880,6 +2880,9 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
   if (d->getStorageClass() == clang::SC_Extern) {
     this->OS << " extern=\"1\"";
   }
+  if (this->Opts.CastXml && d->getTLSKind() != clang::VarDecl::TLS_None) {
+    this->OS << " thread_local=\"1\"";
+  }
 
   bool const isTranslationUnit =
     clang::isa<clang::TranslationUnitDecl>(d->getDeclContext());
