@@ -1,0 +1,20 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5"/>
+  <ClassTemplate id="_3" name="Box" context="_1" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <TemplateParameter kind="non-type" name="N" type_spelling="int" declaration="int N"/>
+  </ClassTemplate>
+  <ClassTemplatePartialSpecialization id="_4" template="_3" context="_1" location="f1:4" file="f1" line="4">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <TemplateArgument spelling="T \*"/>
+    <TemplateArgument spelling="2"/>
+  </ClassTemplatePartialSpecialization>
+  <ClassTemplatePartialSpecialization id="_5" template="_3" context="_1" location="f1:5" file="f1" line="5">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <TemplateArgument spelling="const T &amp;"/>
+    <TemplateArgument spelling="3"/>
+  </ClassTemplatePartialSpecialization>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Template-partial.cxx"/>
+</CastXML>$

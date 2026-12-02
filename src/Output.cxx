@@ -750,6 +750,9 @@ class ASTVisitor : public ASTVisitorBase
   void OutputNamespaceDecl(clang::NamespaceDecl const* d, DumpNode const* dn);
   void OutputRecordDecl(clang::RecordDecl const* d, DumpNode const* dn);
   void OutputCXXRecordDecl(clang::CXXRecordDecl const* d, DumpNode const* dn);
+  void OutputClassTemplatePartialSpecializationDecl(
+    clang::ClassTemplatePartialSpecializationDecl const* d,
+    DumpNode const* dn);
   void OutputClassTemplateSpecializationDecl(
     clang::ClassTemplateSpecializationDecl const* d, DumpNode const* dn);
   void OutputTypedefDecl(clang::TypedefDecl const* d, DumpNode const* dn);
@@ -1262,6 +1265,18 @@ void ASTVisitor::AddClassTemplateDecl(clang::ClassTemplateDecl const* d,
     DumpId id = this->AddDeclDumpNode(d, true);
     if (id && emitted) {
       emitted->insert(id);
+    }
+    llvm::SmallVector<clang::ClassTemplatePartialSpecializationDecl*, 4>
+      partials;
+    d->getTemplatedDecl()
+      ->getDescribedClassTemplate()
+      ->getPartialSpecializations(partials);
+    for (auto const* partial : partials) {
+      if (DumpId pid = this->AddDeclDumpNode(partial, true)) {
+        if (emitted) {
+          emitted->insert(pid);
+        }
+      }
     }
   }
   // Queue all the instantiations of this class template.
@@ -2783,6 +2798,47 @@ void ASTVisitor::OutputCXXRecordDecl(clang::CXXRecordDecl const* d,
   }
 
   this->OutputRecordDecl(d, dn);
+}
+
+void ASTVisitor::OutputClassTemplatePartialSpecializationDecl(
+  clang::ClassTemplatePartialSpecializationDecl const* d, DumpNode const* dn)
+{
+  if (!this->Opts.Templates) {
+    this->OutputUnimplementedDecl(d, dn);
+    return;
+  }
+  this->OS << "  <ClassTemplatePartialSpecialization";
+  this->PrintIdAttribute(dn);
+  this->OS << " template=\"_"
+           << this->AddDeclDumpNode(d->getSpecializedTemplate(), true) << "\"";
+  this->PrintContextAttribute(d);
+  this->PrintLocationAttribute(d);
+  this->OS << ">\n";
+  this->OutputTemplateParameters(d->getTemplateParameters());
+  if (auto const* args = d->getTemplateArgsAsWritten()) {
+    for (unsigned i = 0; i < args->NumTemplateArgs; ++i) {
+      auto const& loc = (*args)[i];
+      std::string spelling;
+      if (loc.getArgument().getKind() == clang::TemplateArgument::Type) {
+        // TypeLoc source ranges can exclude leading cv qualifiers.
+        spelling =
+          loc.getArgument().getAsType().getAsString(this->PrintingPolicy);
+      } else {
+        auto range =
+          clang::CharSourceRange::getTokenRange(loc.getSourceRange());
+        spelling =
+          clang::Lexer::getSourceText(range, this->CTX.getSourceManager(),
+                                      this->CTX.getLangOpts())
+            .str();
+      }
+      this->OS << "    <TemplateArgument";
+      if (!spelling.empty()) {
+        this->OS << " spelling=\"" << encodeXML(spelling) << "\"";
+      }
+      this->OS << "/>\n";
+    }
+  }
+  this->OS << "  </ClassTemplatePartialSpecialization>\n";
 }
 
 void ASTVisitor::OutputClassTemplateSpecializationDecl(
