@@ -1,0 +1,16 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6"/>
+  <Typedef id="_3" name="F4" type="_7" context="_1" location="f1:2" file="f1" line="2"/>
+  <Typedef id="_4" name="F8" type="_8" context="_1" location="f1:3" file="f1" line="3"/>
+  <Typedef id="_5" name="I8" type="_9" context="_1" location="f1:4" file="f1" line="4"/>
+  <Typedef id="_6" name="E4" type="_10" context="_1" location="f1:5" file="f1" line="5"/>
+  <VectorType id="_7" type="_11" count="4" size="128" align="[0-9]+"/>
+  <VectorType id="_8" type="_11" count="8" size="256" align="[0-9]+"/>
+  <VectorType id="_9" type="_12" count="8" size="256" align="[0-9]+"/>
+  <VectorType id="_10" type="_11" count="4" size="128" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <FundamentalType id="_11" name="float" size="32" align="[0-9]+"/>
+  <FundamentalType id="_12" name="int" size="32" align="[0-9]+"/>
+  <File id="f1" name=".*/test/input/VectorType.cxx"/>
+</CastXML>$
