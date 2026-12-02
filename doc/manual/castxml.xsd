@@ -312,6 +312,16 @@
 
       <xs:element name="Class" type="Record" />
 
+      <xs:element name="UsingEnum">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="type" type="xs:IDREF" use="required" />
+          <xs:attribute name="context" type="xs:IDREF" />
+          <xs:attribute name="access" type="access" use="optional" />
+          <xs:attributeGroup ref="location" />
+        </xs:complexType>
+      </xs:element>
+
       <xs:element name="Enumeration">
         <xs:complexType>
           <xs:sequence>

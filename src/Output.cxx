@@ -754,6 +754,9 @@ class ASTVisitor : public ASTVisitorBase
     clang::ClassTemplateSpecializationDecl const* d, DumpNode const* dn);
   void OutputTypedefDecl(clang::TypedefDecl const* d, DumpNode const* dn);
   void OutputTypeAliasDecl(clang::TypeAliasDecl const* d, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 13
+  void OutputUsingEnumDecl(clang::UsingEnumDecl const* d, DumpNode const* dn);
+#endif
   void OutputEnumDecl(clang::EnumDecl const* d, DumpNode const* dn);
   void OutputFieldDecl(clang::FieldDecl const* d, DumpNode const* dn);
   void OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn);
@@ -2825,6 +2828,24 @@ void ASTVisitor::OutputTypeAliasDecl(clang::TypeAliasDecl const* d,
   this->PrintCommentAttribute(d, dn);
   this->OS << "/>\n";
 }
+
+#if LLVM_VERSION_MAJOR >= 13
+void ASTVisitor::OutputUsingEnumDecl(clang::UsingEnumDecl const* d,
+                                     DumpNode const* dn)
+{
+  if (this->Opts.GccXml) {
+    this->OutputUnimplementedDecl(d, dn);
+    return;
+  }
+  this->OS << "  <UsingEnum";
+  this->PrintIdAttribute(dn);
+  this->OS << " type=\"_" << this->AddDeclDumpNode(d->getEnumDecl(), true)
+           << "\"";
+  this->PrintContextAttribute(d);
+  this->PrintLocationAttribute(d);
+  this->OS << "/>\n";
+}
+#endif
 
 void ASTVisitor::OutputEnumDecl(clang::EnumDecl const* d, DumpNode const* dn)
 {
