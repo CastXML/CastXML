@@ -1,0 +1,20 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3"/>
+  <ClassTemplate id="_3" name="X" context="_1" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Method name="f" access="public" type_spelling="void \(int\)">
+      <Argument type_spelling="int" type="_4"/>
+    </Method>
+    <Method name="f" access="public" type_spelling="void \(long\)">
+      <Argument type_spelling="long" type="_5"/>
+    </Method>
+    <Method name="convert" access="private" type_spelling="T \(T\)" static="1">
+      <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    </Method>
+  </ClassTemplate>
+  <Namespace id="_2" name="::"/>
+  <FundamentalType id="_4" name="int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_5" name="long int" size="[0-9]+" align="[0-9]+"/>
+  <File id="f1" name=".*/test/input/Template-methods.cxx"/>
+</CastXML>$

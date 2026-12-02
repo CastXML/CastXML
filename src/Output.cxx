@@ -743,6 +743,8 @@ class ASTVisitor : public ASTVisitorBase
 #if LLVM_VERSION_MAJOR >= 10
   DumpId AddConceptReference(clang::TemplateName name);
 #endif
+  void OutputTemplateArguments(clang::FunctionDecl const* fn,
+                               char const* indent);
   void OutputTemplateParameters(clang::TemplateParameterList const* params);
   void PrintInstantiation(clang::NamedDecl const* instance,
                           clang::TemplateDecl const* primary,
@@ -2557,6 +2559,23 @@ void ASTVisitor::OutputTemplateParameters(
   }
 }
 
+void ASTVisitor::OutputTemplateArguments(clang::FunctionDecl const* fn,
+                                         char const* indent)
+{
+  for (auto const* param : fn->parameters()) {
+    clang::QualType t = param->getType();
+    this->OS << indent << "<Argument type_spelling=\""
+             << encodeXML(t.getAsString(this->PrintingPolicy)) << "\"";
+    if (!t->isDependentType()) {
+      this->PrintTypeAttribute(t, false);
+    } else if (auto const* ref = t->getAs<clang::TemplateTypeParmType>()) {
+      this->OS << " parameter_depth=\"" << ref->getDepth()
+               << "\" parameter_index=\"" << ref->getIndex() << "\"";
+    }
+    this->OS << "/>\n";
+  }
+}
+
 void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
                                 DumpNode const* dn)
 {
@@ -2589,17 +2608,29 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
   this->OS << ">\n";
   this->OutputTemplateParameters(d->getTemplateParameters());
   if (fn) {
-    for (auto const* param : fn->getTemplatedDecl()->parameters()) {
-      clang::QualType t = param->getType();
-      this->OS << "    <Argument type_spelling=\""
-               << encodeXML(t.getAsString(this->PrintingPolicy)) << "\"";
-      if (!t->isDependentType()) {
-        this->PrintTypeAttribute(t, false);
-      } else if (auto const* ref = t->getAs<clang::TemplateTypeParmType>()) {
-        this->OS << " parameter_depth=\"" << ref->getDepth()
-                 << "\" parameter_index=\"" << ref->getIndex() << "\"";
+    this->OutputTemplateArguments(fn->getTemplatedDecl(), "    ");
+  }
+  if (auto const* cls = clang::dyn_cast<clang::ClassTemplateDecl>(d)) {
+    if (auto const* definition = cls->getTemplatedDecl()->getDefinition()) {
+      for (auto const* method : definition->methods()) {
+        if (method->isImplicit() || !method->getIdentifier() ||
+            method->getDescribedFunctionTemplate()) {
+          continue;
+        }
+        this->OS << "    <Method";
+        this->PrintNameAttribute(method->getNameAsString());
+        this->PrintAccessAttribute(method->getAccess());
+        this->OS << " type_spelling=\""
+                 << encodeXML(
+                      method->getType().getAsString(this->PrintingPolicy))
+                 << "\"";
+        if (method->isStatic()) {
+          this->OS << " static=\"1\"";
+        }
+        this->OS << ">\n";
+        this->OutputTemplateArguments(method, "      ");
+        this->OS << "    </Method>\n";
       }
-      this->OS << "/>\n";
     }
   }
 #if LLVM_VERSION_MAJOR >= 10
