@@ -2955,6 +2955,14 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
     this->OS << " incomplete=\"1\"";
   }
   this->PrintABIAttributes(d);
+  if (this->Opts.CastXml && d->isCompleteDefinition() && !d->isInvalidDecl() &&
+      !d->isDependentContext()) {
+    clang::ASTRecordLayout const& layout = this->CTX.getASTRecordLayout(d);
+    if (layout.getDataSize() != layout.getSize()) {
+      this->OS << " dsize=\"" << this->CTX.toBits(layout.getDataSize())
+               << "\"";
+    }
+  }
   this->PrintAttributesAttribute(d);
   this->PrintCommentAttribute(d, dn);
   if (doBases) {

@@ -17,7 +17,7 @@
     <Argument type="_15" location="f1:12" file="f1" line="12"/>
   </OperatorMethod>
   <Destructor id="_10" name="start" context="_1" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1"/>
-  <Struct id="_11" name="B&lt;Incomplete&gt;" context="_2" location="f1:7" file="f1" line="7" trivially_copyable="1" members="_16 _17 _18 _19 _20 _21" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_11" name="B&lt;Incomplete&gt;" context="_2" location="f1:7" file="f1" line="7" trivially_copyable="1" members="_16 _17 _18 _19 _20 _21" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
   <Struct id="_12" name="A&lt;Incomplete&gt;" context="_2" location="f1:2" file="f1" line="2" size="[0-9]+" align="[0-9]+"/>
   <ReferenceType id="_13" type="_1c" size="[0-9]+" align="[0-9]+"/>
   <CvQualifiedType id="_1c" type="_1" const="1"/>

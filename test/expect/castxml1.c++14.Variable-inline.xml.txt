@@ -7,6 +7,6 @@
   <FundamentalType id="_5" name="int" size="[0-9]+" align="[0-9]+"/>
   <CvQualifiedType id="_5c" type="_5" const="1"/>
   <Namespace id="_6" name="::"/>
-  <Struct id="_7" name="Holder" context="_6" location="f1:3" file="f1" line="3" trivially_copyable="1" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_7" name="Holder" context="_6" location="f1:3" file="f1" line="3" trivially_copyable="1" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
   <File id="f1" name=".*/test/input/Variable-inline.cxx"/>
 </CastXML>$

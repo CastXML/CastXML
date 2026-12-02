@@ -226,6 +226,8 @@
     <xs:attribute name="bases" type="access-prefixed-ids" use="optional" />
     <xs:attribute name="usings" type="access-prefixed-ids" use="optional" />
     <xs:attribute name="befriending" type="xs:IDREFS" use="optional" />
+    <!-- ABI data size in bits, emitted only when different from size. -->
+    <xs:attribute name="dsize" type="xs:unsignedLong" use="optional" />
     <xs:attributeGroup ref="optionalAbi" />
     <xs:attribute name="attributes" type="attributes" use="optional" />
     <xs:attribute name="deprecation" type="name" use="optional"/>
