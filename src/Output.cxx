@@ -771,6 +771,7 @@ class ASTVisitor : public ASTVisitorBase
 #if LLVM_VERSION_MAJOR >= 14
   void OutputBitIntType(clang::BitIntType const* t, DumpNode const* dn);
 #endif
+  void OutputComplexType(clang::ComplexType const* t, DumpNode const* dn);
   void OutputAtomicType(clang::AtomicType const* t, DumpNode const* dn);
   void OutputAutoType(clang::AutoType const* t, DumpNode const* dn);
   void OutputBuiltinType(clang::BuiltinType const* t, DumpNode const* dn);
@@ -3092,6 +3093,20 @@ void ASTVisitor::OutputBitIntType(clang::BitIntType const* t,
   this->OS << "/>\n";
 }
 #endif
+
+void ASTVisitor::OutputComplexType(clang::ComplexType const* t,
+                                   DumpNode const* dn)
+{
+  if (this->Opts.GccXml) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <ComplexType";
+  this->PrintIdAttribute(dn);
+  this->PrintTypeAttribute(t->getElementType(), false);
+  this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+  this->OS << "/>\n";
+}
 
 void ASTVisitor::OutputAtomicType(clang::AtomicType const* t,
                                   DumpNode const* dn)
