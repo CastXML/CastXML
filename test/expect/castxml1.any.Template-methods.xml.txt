@@ -1,20 +1,39 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
-  <Namespace id="_1" name="start" context="_2" members="_3"/>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4"/>
   <ClassTemplate id="_3" name="X" context="_1" location="f1:2" file="f1" line="2">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Method name="f" access="public" type_spelling="void \(int\)">
-      <Argument type_spelling="int" type="_4"/>
+      <Argument type_spelling="int" type="_5"/>
     </Method>
     <Method name="f" access="public" type_spelling="void \(long\)">
-      <Argument type_spelling="long" type="_5"/>
+      <Argument type_spelling="long" type="_6"/>
+    </Method>
+    <Method name="X" kind="constructor" access="public" type_spelling="void \(T\)">
+      <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    </Method>
+    <Method name="~X" kind="destructor" access="public" type_spelling="void \(\)">
+    </Method>
+    <Method name="operator bool" kind="conversion" access="public" type_spelling="bool \(\) const" explicit="1">
+    </Method>
+    <Method name="operator\(\)" kind="operator" access="public" type_spelling="int \(int\) const">
+      <Argument type_spelling="int" type="_5"/>
+    </Method>
+    <Method name="adapt" access="public" type_spelling="U \(T, U\)">
+      <TemplateParameter kind="type" name="U" declaration="class U"/>
+      <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+      <Argument type_spelling="U" parameter_depth="1" parameter_index="0"/>
     </Method>
     <Method name="convert" access="private" type_spelling="T \(T\)" static="1">
       <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
     </Method>
   </ClassTemplate>
+  <FunctionTemplate id="_4" name="identity" context="_1" location="f1:15" file="f1" line="15" type_spelling="T \(T\)" canonical_type="[^"]+" constexpr="1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+  </FunctionTemplate>
   <Namespace id="_2" name="::"/>
-  <FundamentalType id="_4" name="int" size="[0-9]+" align="[0-9]+"/>
-  <FundamentalType id="_5" name="long int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_5" name="int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_6" name="long int" size="[0-9]+" align="[0-9]+"/>
   <File id="f1" name=".*/test/input/Template-methods.cxx"/>
 </CastXML>$

@@ -745,7 +745,8 @@ class ASTVisitor : public ASTVisitorBase
 #endif
   void OutputTemplateArguments(clang::FunctionDecl const* fn,
                                char const* indent);
-  void OutputTemplateParameters(clang::TemplateParameterList const* params);
+  void OutputTemplateParameters(clang::TemplateParameterList const* params,
+                                char const* indent = "    ");
   void PrintInstantiation(clang::NamedDecl const* instance,
                           clang::TemplateDecl const* primary,
                           clang::TemplateSpecializationKind kind);
@@ -2467,13 +2468,13 @@ ASTVisitor::DumpId ASTVisitor::AddConceptReference(clang::TemplateName name)
 #endif
 
 void ASTVisitor::OutputTemplateParameters(
-  clang::TemplateParameterList const* params)
+  clang::TemplateParameterList const* params, char const* indent)
 {
   for (auto const* p : *params) {
     auto const* type = clang::dyn_cast<clang::TemplateTypeParmDecl>(p);
     auto const* value = clang::dyn_cast<clang::NonTypeTemplateParmDecl>(p);
     auto const* nested = clang::dyn_cast<clang::TemplateTemplateParmDecl>(p);
-    this->OS << "    <TemplateParameter kind=\""
+    this->OS << indent << "<TemplateParameter kind=\""
              << (type      ? "type"
                    : value ? "non-type"
                            : "template")
@@ -2551,8 +2552,8 @@ void ASTVisitor::OutputTemplateParameters(
     }
     if (nested) {
       this->OS << ">\n";
-      this->OutputTemplateParameters(nested->getTemplateParameters());
-      this->OS << "    </TemplateParameter>\n";
+      this->OutputTemplateParameters(nested->getTemplateParameters(), indent);
+      this->OS << indent << "</TemplateParameter>\n";
     } else {
       this->OS << "/>\n";
     }
@@ -2605,6 +2606,9 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
                   t.getCanonicalType().getAsString(this->PrintingPolicy))
              << "\"";
   }
+  if (fn && fn->getTemplatedDecl()->isConstexpr()) {
+    this->OS << " constexpr=\"1\"";
+  }
   this->OS << ">\n";
   this->OutputTemplateParameters(d->getTemplateParameters());
   if (fn) {
@@ -2612,13 +2616,35 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
   }
   if (auto const* cls = clang::dyn_cast<clang::ClassTemplateDecl>(d)) {
     if (auto const* definition = cls->getTemplatedDecl()->getDefinition()) {
-      for (auto const* method : definition->methods()) {
-        if (method->isImplicit() || !method->getIdentifier() ||
-            method->getDescribedFunctionTemplate()) {
+      for (auto const* member : definition->decls()) {
+        auto const* memberTemplate =
+          clang::dyn_cast<clang::FunctionTemplateDecl>(member);
+        auto const* method = memberTemplate
+          ? clang::dyn_cast<clang::CXXMethodDecl>(
+              memberTemplate->getTemplatedDecl())
+          : clang::dyn_cast<clang::CXXMethodDecl>(member);
+        if (!method || method->isImplicit() || method->isInvalidDecl() ||
+            method->getCanonicalDecl() != method) {
           continue;
         }
+        char const* kind = nullptr;
+        std::string name = method->getNameAsString();
+        if (clang::isa<clang::CXXConstructorDecl>(method)) {
+          kind = "constructor";
+          name = definition->getNameAsString();
+        } else if (clang::isa<clang::CXXDestructorDecl>(method)) {
+          kind = "destructor";
+          name = "~" + definition->getNameAsString();
+        } else if (clang::isa<clang::CXXConversionDecl>(method)) {
+          kind = "conversion";
+        } else if (method->isOverloadedOperator()) {
+          kind = "operator";
+        }
         this->OS << "    <Method";
-        this->PrintNameAttribute(method->getNameAsString());
+        this->PrintNameAttribute(name);
+        if (kind) {
+          this->OS << " kind=\"" << kind << "\"";
+        }
         this->PrintAccessAttribute(method->getAccess());
         this->OS << " type_spelling=\""
                  << encodeXML(
@@ -2627,7 +2653,17 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
         if (method->isStatic()) {
           this->OS << " static=\"1\"";
         }
+        auto const* constructor = clang::dyn_cast<clang::CXXConstructorDecl>(method);
+        auto const* conversion = clang::dyn_cast<clang::CXXConversionDecl>(method);
+        if ((constructor && constructor->isExplicit()) ||
+            (conversion && conversion->isExplicit())) {
+          this->OS << " explicit=\"1\"";
+        }
         this->OS << ">\n";
+        if (memberTemplate) {
+          this->OutputTemplateParameters(memberTemplate->getTemplateParameters(),
+                                         "      ");
+        }
         this->OutputTemplateArguments(method, "      ");
         this->OS << "    </Method>\n";
       }
