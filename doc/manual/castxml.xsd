@@ -203,6 +203,7 @@
     <xs:attribute name="canonical_name" type="xs:string" />
     <xs:attribute name="written_name" type="xs:string" />
     <xs:attribute name="template" type="xs:IDREF" />
+    <xs:attribute name="selected_partial" type="xs:IDREF" />
     <xs:attribute name="instantiation">
       <xs:simpleType>
         <xs:restriction base="xs:string">
@@ -282,6 +283,23 @@
   <xs:complexType name="Items">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
 
+      <xs:element name="ClassTemplatePartialSpecialization">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="TemplateParameter" type="TemplateParameter" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="TemplateArgument" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="spelling" type="xs:string" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="template" type="xs:IDREF" use="required" />
+          <xs:attribute name="context" type="xs:IDREF" />
+          <xs:attribute name="access" type="access" />
+          <xs:attributeGroup ref="location" />
+        </xs:complexType>
+      </xs:element>
       <xs:element name="ClassTemplate" type="Template" />
       <xs:element name="FunctionTemplate" type="Template" />
       <xs:element name="TypeAliasTemplate" type="Template" />
