@@ -1,0 +1,24 @@
+  <Function id="_1" name="first" returns="_3"[^>]+/>
+  <Function id="_2" name="second" returns="_5"[^>]+/>
+  <Typedef id="_3" name="First" type="_6"[^>]+/>
+  <Typedef id="_5" name="Second" type="_7"[^>]+/>
+  <ReferenceType id="_6" type="_8"[^>]+/>
+  <RValueReferenceType id="_7" type="_9"[^>]+/>
+  <Namespace id="_4" name="::"/>
+  <Typedef id="_8" name="Table" type="_10"[^>]+/>
+  <Typedef id="_9" name="SelectedSecond" type="_11"[^>]+/>
+  <ArrayType id="_10" min="0" max="1" type="_12"/>
+  <PackIndexingType id="_11" type="_13"/>
+  <Typedef id="_12" name="SelectedFirst" type="_14"[^>]+/>
+  <PointerType id="_13" type="_15"/>
+  <PackIndexingType id="_14" type="_16"/>
+  <MethodType id="_15" basetype="_17" returns="_18" const="1" ref_qualifier="lvalue" noexcept="1">
+    <Argument type="_19"/>
+  </MethodType>
+  <PointerType id="_16" type="_20"/>
+  <Struct id="_17" name="Owner"[^>]+/>
+  <FundamentalType id="_18" name="int"[^>]+/>
+  <FundamentalType id="_19" name="char"[^>]+/>
+  <MethodType id="_20" basetype="_17" returns="_18" const="1" ref_qualifier="lvalue">
+    <Argument type="_19"/>
+  </MethodType>
