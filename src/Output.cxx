@@ -592,6 +592,9 @@ class ASTVisitor : public ASTVisitorBase
   void PrintThrowsAttribute(clang::FunctionProtoType const* fpt,
                             bool complete);
 
+  void PrintRefQualifierAttribute(clang::FunctionProtoType const* t);
+  void PrintConstevalAttribute(clang::FunctionDecl const* d);
+
   /** Print a befriending="..." attribute listing the XML IDREFs for
       friends of the given class.  Also queues the friends for later
       output.  */
@@ -2190,6 +2193,31 @@ bool ASTVisitor::IsCastXMLTypedefDecl(clang::TypedefDecl const* td) const
   return false;
 }
 
+void ASTVisitor::PrintRefQualifierAttribute(clang::FunctionProtoType const* t)
+{
+  switch (t->getRefQualifier()) {
+    case clang::RQ_None:
+      break;
+    case clang::RQ_LValue:
+      this->OS << " ref_qualifier=\"lvalue\"";
+      break;
+    case clang::RQ_RValue:
+      this->OS << " ref_qualifier=\"rvalue\"";
+      break;
+  }
+}
+
+void ASTVisitor::PrintConstevalAttribute(clang::FunctionDecl const* d)
+{
+#if LLVM_VERSION_MAJOR >= 9
+  if (!d->isImplicit() && d->isConsteval()) {
+    this->OS << " consteval=\"1\"";
+  }
+#else
+  (void)d;
+#endif
+}
+
 static bool hasNonThrowingNoexcept(clang::FunctionDecl const* d)
 {
   // Inspect the declared type: a destructor can acquire an implicit noexcept.
@@ -2253,6 +2281,9 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
   if (this->Opts.CastXml && !d->isImplicit() && d->isConstexpr()) {
     this->OS << " constexpr=\"1\"";
   }
+  if (this->Opts.CastXml) {
+    this->PrintConstevalAttribute(d);
+  }
   if (d->isInlined()) {
     this->OS << " inline=\"1\"";
   }
@@ -2285,8 +2316,11 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
 
   if (clang::FunctionProtoType const* fpt =
         d->getType()->getAs<clang::FunctionProtoType>()) {
-    if (this->Opts.CastXml && !d->isImplicit() && hasNonThrowingNoexcept(d)) {
-      this->OS << " noexcept=\"1\"";
+    if (this->Opts.CastXml) {
+      this->PrintRefQualifierAttribute(fpt);
+      if (!d->isImplicit() && hasNonThrowingNoexcept(d)) {
+        this->OS << " noexcept=\"1\"";
+      }
     }
     this->PrintThrowsAttribute(fpt, dn->Complete);
     if (!clang::isa<clang::CXXConstructorDecl>(d) &&
@@ -2345,6 +2379,7 @@ void ASTVisitor::OutputFunctionTypeHelper(clang::FunctionProtoType const* t,
     this->OS << " restrict=\"1\"";
   }
   if (this->Opts.CastXml) {
+    this->PrintRefQualifierAttribute(t);
     auto const spec = t->getExceptionSpecType();
     if (spec != clang::EST_Unparsed &&
         !clang::isUnresolvedExceptionSpec(spec)) {
@@ -2676,6 +2711,13 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
   if (fn && fn->getTemplatedDecl()->isConstexpr()) {
     this->OS << " constexpr=\"1\"";
   }
+  if (fn) {
+    auto const* decl = fn->getTemplatedDecl();
+    this->PrintConstevalAttribute(decl);
+    if (auto const* fpt = decl->getType()->getAs<clang::FunctionProtoType>()) {
+      this->PrintRefQualifierAttribute(fpt);
+    }
+  }
   this->OS << ">\n";
   this->OutputTemplateParameters(d->getTemplateParameters());
   if (fn) {
@@ -2933,6 +2975,17 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
                  << "\"";
       }
       this->OS << "/>\n";
+    }
+    if (this->Opts.CastXml) {
+      for (auto const& base : dx->vbases()) {
+        auto type = base.getType().getCanonicalType();
+        auto const* record = type->getAsCXXRecordDecl();
+        this->OS << "    <VirtualBase";
+        this->PrintTypeAttribute(type, true);
+        this->OS << " offset=\""
+                 << layout.getVBaseClassOffset(record).getQuantity()
+                 << "\"/>\n";
+      }
     }
     this->OS << "  </" << tag << ">\n";
   } else {

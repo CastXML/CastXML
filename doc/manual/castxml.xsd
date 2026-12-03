@@ -120,6 +120,7 @@
     <xs:attribute name="static" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="deleted" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="constexpr" type="xs:int" use="optional" fixed="1" />
+    <xs:attribute name="consteval" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="noexcept" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="inline" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="extern" type="xs:int" use="optional" fixed="1" />
@@ -139,12 +140,20 @@
         <xs:attribute name="access" type="access" />
         <xs:attribute name="explicit" type="xs:int" use="optional" fixed="1" />
         <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
+        <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
         <xs:attribute name="virtual" type="xs:int" use="optional" fixed="1" />
         <xs:attribute name="pure_virtual" type="xs:int" use="optional" fixed="1" />
         <xs:attribute name="overrides" type="xs:IDREFS" use="optional" />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
+
+  <xs:simpleType name="refQualifier">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="lvalue" />
+      <xs:enumeration value="rvalue" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:complexType name="FunctionType">
     <xs:sequence>
@@ -160,6 +169,7 @@
     <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="volatile" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="restrict" type="xs:int" use="optional" fixed="1" />
+    <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
     <xs:attribute name="noexcept" use="optional">
       <xs:simpleType>
         <xs:restriction base="xs:string">
@@ -181,6 +191,12 @@
           <xs:attribute name="access" type="access" />
           <xs:attribute name="virtual" type="bool" />
           <xs:attribute name="offset" type="xs:unsignedLong" use="optional" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="VirtualBase" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="type" type="xs:IDREF" use="required" />
+          <xs:attribute name="offset" type="xs:unsignedLong" use="required" />
         </xs:complexType>
       </xs:element>
     </xs:sequence>
@@ -294,6 +310,8 @@
     <xs:attribute name="type_spelling" type="xs:string" />
     <xs:attribute name="canonical_type" type="xs:string" />
     <xs:attribute name="constexpr" type="xs:int" fixed="1" />
+    <xs:attribute name="consteval" type="xs:int" use="optional" fixed="1" />
+    <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
     <xs:attributeGroup ref="location" />
   </xs:complexType>
 

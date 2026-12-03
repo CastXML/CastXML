@@ -4,6 +4,7 @@
     <Base type="_7" access="public" virtual="0" offset="[0-9]+"/>
     <Base type="_8" access="private" virtual="0" offset="[0-9]+"/>
     <Base type="_9" access="protected" virtual="1"/>
+    <VirtualBase type="_9" offset="[0-9]+"/>
   </Class>
   <OperatorMethod id="_3" name="=" returns="_10" context="_1" access="public" location="f1:10" file="f1" line="10" inline="1" artificial="1" throw="" mangled="[^"]+">
     <Argument type="_11" location="f1:10" file="f1" line="10"/>
