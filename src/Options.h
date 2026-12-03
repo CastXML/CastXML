@@ -27,6 +27,7 @@ struct Options
     , CastXml(false)
     , Templates(false)
     , Interface(false)
+    , SourceContracts(false)
     , HaveCC(false)
     , HaveStd(false)
     , HaveTarget(false)
@@ -38,6 +39,7 @@ struct Options
   bool CastXml;
   bool Templates;
   bool Interface;
+  bool SourceContracts;
   bool HaveCC;
   bool HaveStd;
   bool HaveTarget;
