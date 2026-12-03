@@ -1,0 +1,1 @@
+  <Struct id="_[0-9]+" name="Box&lt;int&gt;" template="_[0-9]+" instantiation="implicit" canonical_name="start::v1::Box&lt;int, 4&gt;"[^>]*>

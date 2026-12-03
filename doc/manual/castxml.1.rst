@@ -76,11 +76,11 @@ Remaining options are given to the internal Clang compiler.
 
   Instantiated records and functions reference their primary template and
   record their specialization kind. With Clang 8 and later, their
-  ``canonical_name`` includes the scope. The optional ``written_name``
-  contains the unqualified name and explicit template arguments when Clang
-  retains their source range. Instantiation kind describes the declaration in
-  the translation unit. Symbol export requires separate information from the
-  built library.
+  ``canonical_name`` includes the full scope, including inline namespaces.
+  The optional ``written_name`` contains the unqualified name and explicit
+  template arguments when Clang retains their source range. Instantiation
+  kind describes the declaration in the translation unit. Symbol export
+  requires separate information from the built library.
 
 ``--castxml-start <name>[,<name>]...``
   Start AST traversal at declaration(s) with the given qualified name(s).

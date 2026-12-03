@@ -2418,6 +2418,8 @@ void ASTVisitor::PrintInstantiation(clang::NamedDecl const* instance,
   std::string canonical;
   llvm::raw_string_ostream out(canonical);
   clang::PrintingPolicy policy(this->PrintingPolicy);
+  policy.SuppressUnwrittenScope = false;
+  policy.SuppressInlineNamespace = false;
 #  if LLVM_VERSION_MAJOR >= 21
   policy.PrintAsCanonical = true;
 #  else
