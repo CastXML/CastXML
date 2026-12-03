@@ -1,0 +1,22 @@
+^<\?xml version="1.0"\?>
+<GCC_XML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5"/>
+  <Unimplemented id="_3" kind="UsingEnum"/>
+  <Unimplemented id="_4" kind="EnumConstant"/>
+  <Class id="_5" name="Port" context="_1" location="f1:5" file="f1" line="5" members="_6 _7 _8 _9 _10 _11" size="[0-9]+" align="[0-9]+"/>
+  <Unimplemented id="_6" kind="UsingEnum"/>
+  <Unimplemented id="_7" kind="EnumConstant"/>
+  <Constructor id="_8" name="Port" context="_5" access="public" location="f1:5" file="f1" line="5" inline="1" artificial="1"/>
+  <Constructor id="_9" name="Port" context="_5" access="public" location="f1:5" file="f1" line="5" inline="1" artificial="1">
+    <Argument type="_12" location="f1:5" file="f1" line="5"/>
+  </Constructor>
+  <OperatorMethod id="_10" name="=" returns="_13" context="_5" access="public" location="f1:5" file="f1" line="5" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_12" location="f1:5" file="f1" line="5"/>
+  </OperatorMethod>
+  <Destructor id="_11" name="Port" context="_5" access="public" location="f1:5" file="f1" line="5" inline="1" artificial="1"/>
+  <ReferenceType id="_12" type="_5c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_5c" type="_5" const="1"/>
+  <ReferenceType id="_13" type="_5" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/UsingEnum.cxx"/>
+</GCC_XML>$
