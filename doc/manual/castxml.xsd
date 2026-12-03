@@ -203,6 +203,7 @@
     <xs:attribute name="canonical_name" type="xs:string" />
     <xs:attribute name="written_name" type="xs:string" />
     <xs:attribute name="template" type="xs:IDREF" />
+    <xs:attribute name="selected_partial" type="xs:IDREF" />
     <xs:attribute name="instantiation">
       <xs:simpleType>
         <xs:restriction base="xs:string">

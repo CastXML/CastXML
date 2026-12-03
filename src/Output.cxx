@@ -2731,6 +2731,16 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
     // template.  Access of the instantiation itself has no meaning.
     if (clang::ClassTemplateDecl const* dxt = dxts->getSpecializedTemplate()) {
       this->PrintInstantiation(dxts, dxt, dxts->getSpecializationKind());
+      if (this->Opts.Templates) {
+        auto pattern = dxts->getSpecializedTemplateOrPartial();
+        auto const* partial =
+          pattern.dyn_cast<clang::ClassTemplatePartialSpecializationDecl*>();
+        if (partial) {
+          if (DumpId id = this->AddDeclDumpNode(partial, true)) {
+            this->OS << " selected_partial=\"_" << id << "\"";
+          }
+        }
+      }
       access = dxt->getAccess();
     }
   }
