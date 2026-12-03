@@ -534,6 +534,7 @@ class ASTVisitor : public ASTVisitorBase
 
   /** Print init="..." attribute. */
   void PrintInitAttribute(clang::Expr const* init);
+  void PrintInitializedBytes(clang::VarDecl const* d);
 
   /** Print a basetype="..." attribute with the XML IDREF for
       the given type.  Also queues the given type for later output.  */
@@ -790,6 +791,10 @@ class ASTVisitor : public ASTVisitorBase
     this->OutputVectorType(t, dn);
   }
   void OutputAtomicType(clang::AtomicType const* t, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 19
+  void OutputPackIndexingType(clang::PackIndexingType const* t,
+                              DumpNode const* dn);
+#endif
   void OutputAutoType(clang::AutoType const* t, DumpNode const* dn);
   void OutputBuiltinType(clang::BuiltinType const* t, DumpNode const* dn);
   void OutputConstantArrayType(clang::ConstantArrayType const* t,
@@ -1755,6 +1760,40 @@ void ASTVisitor::PrintInitAttribute(clang::Expr const* init)
   this->OS << "\"";
 }
 
+void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
+{
+  auto const* init = d->getInit();
+  if (d->isInvalidDecl() || !d->isConstexpr() || !init ||
+      init->isValueDependent() || this->CTX.getCharWidth() != 8) {
+    return;
+  }
+  auto const* array = this->CTX.getAsConstantArrayType(d->getType());
+  if (!array ||
+      !array->getElementType()->isSpecificBuiltinType(clang::BuiltinType::UChar) ||
+      array->getSize().getLimitedValue() > 64) {
+    return;
+  }
+  auto const* value = d->evaluateValue();
+  if (!value || !value->isArray()) {
+    return;
+  }
+  static char const digits[] = "0123456789abcdef";
+  std::string hex;
+  hex.reserve(2 * value->getArraySize());
+  for (unsigned i = 0; i < value->getArraySize(); ++i) {
+    auto const& elt = i < value->getArrayInitializedElts()
+      ? value->getArrayInitializedElt(i)
+      : value->getArrayFiller();
+    if (!elt.isInt()) {
+      return;
+    }
+    unsigned byte = elt.getInt().getZExtValue();
+    hex += digits[byte >> 4];
+    hex += digits[byte & 15];
+  }
+  this->OS << " initialized_bytes=\"" << hex << "\"";
+}
+
 void ASTVisitor::PrintBaseTypeAttribute(clang::Type const* c, bool complete)
 {
   this->OS << " basetype=\"";
@@ -1803,6 +1842,20 @@ void ASTVisitor::PrintLocationAttribute(clang::Decl const* d)
 bool ASTVisitor::PrintHelpStmt(clang::Stmt const* s, llvm::raw_ostream& os)
 {
   switch (s->getStmtClass()) {
+#if LLVM_VERSION_MAJOR >= 19 && LLVM_VERSION_MAJOR < 21
+    case clang::Stmt::EmbedExprClass: {
+      // These Clang releases abort when printing an EmbedExpr.
+      auto const* embed = clang::cast<clang::EmbedExpr>(s);
+      auto bytes = embed->getDataStringLiteral()->getBytes().substr(
+        embed->getStartingElementPos(), embed->getDataElementCount());
+      char const* separator = "";
+      for (unsigned char byte : bytes) {
+        os << separator << static_cast<unsigned>(byte);
+        separator = ", ";
+      }
+      return true;
+    }
+#endif
     case clang::Stmt::CStyleCastExprClass: {
       // Duplicate clang::StmtPrinter::VisitCStyleCastExpr
       // but with canonical type so we do not print an unqualified name.
@@ -2318,6 +2371,9 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
         d->getType()->getAs<clang::FunctionProtoType>()) {
     if (this->Opts.CastXml) {
       this->PrintRefQualifierAttribute(fpt);
+      if (fpt->isVolatile()) {
+        this->OS << " volatile=\"1\"";
+      }
       if (!d->isImplicit() && hasNonThrowingNoexcept(d)) {
         this->OS << " noexcept=\"1\"";
       }
@@ -2669,7 +2725,11 @@ void ASTVisitor::OutputTemplateArguments(clang::FunctionDecl const* fn,
     clang::QualType t = param->getType();
     this->OS << indent << "<Argument type_spelling=\""
              << encodeXML(t.getAsString(this->PrintingPolicy)) << "\"";
-    if (!t->isDependentType()) {
+    bool canReferenceType = !t->isDependentType();
+#if LLVM_VERSION_MAJOR >= 19
+    canReferenceType |= clang::isa<clang::PackIndexingType>(t.getTypePtr());
+#endif
+    if (canReferenceType) {
       this->PrintTypeAttribute(t, false);
     } else if (auto const* ref = t->getAs<clang::TemplateTypeParmType>()) {
       this->OS << " parameter_depth=\"" << ref->getDepth()
@@ -2707,6 +2767,11 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
              << encodeXML(
                   t.getCanonicalType().getAsString(this->PrintingPolicy))
              << "\"";
+#if LLVM_VERSION_MAJOR >= 19
+    if (alias && clang::isa<clang::PackIndexingType>(t.getTypePtr())) {
+      this->PrintTypeAttribute(t, false);
+    }
+#endif
   }
   if (fn && fn->getTemplatedDecl()->isConstexpr()) {
     this->OS << " constexpr=\"1\"";
@@ -3206,6 +3271,9 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
   this->PrintTypeAttribute(d->getType(), dn->Complete);
   if (!this->IsCastXMLTypedefType(d->getType())) {
     this->PrintInitAttribute(d->getInit());
+    if (this->Opts.CastXml) {
+      this->PrintInitializedBytes(d);
+    }
   }
   this->PrintContextAttribute(d);
   this->PrintLocationAttribute(d);
@@ -3419,6 +3487,25 @@ void ASTVisitor::OutputAtomicType(clang::AtomicType const* t,
   this->PrintABIAttributes(this->CTX.getTypeInfo(t));
   this->OS << "/>\n";
 }
+
+#if LLVM_VERSION_MAJOR >= 19
+void ASTVisitor::OutputPackIndexingType(clang::PackIndexingType const* t,
+                                       DumpNode const* dn)
+{
+  if (!this->Opts.CastXml) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <PackIndexingType";
+  this->PrintIdAttribute(dn);
+  if (t->hasSelectedType()) {
+    this->PrintTypeAttribute(t->getSelectedType(), dn->Complete);
+  } else {
+    this->OS << " dependent=\"1\"";
+  }
+  this->OS << "/>\n";
+}
+#endif
 
 void ASTVisitor::OutputAutoType(clang::AutoType const* t, DumpNode const* dn)
 {

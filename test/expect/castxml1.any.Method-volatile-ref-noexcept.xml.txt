@@ -1,0 +1,4 @@
+  <Method id="_[0-9]+" name="call"[^>]* const="1" ref_qualifier="lvalue" volatile="1" noexcept="1"[^>]*>
+([^
+]*
+)*  <MethodType id="_[0-9]+"[^>]* const="1" volatile="1" ref_qualifier="lvalue" noexcept="1"[^>]*>

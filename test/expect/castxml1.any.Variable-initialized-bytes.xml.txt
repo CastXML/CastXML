@@ -1,0 +1,4 @@
+  <Variable id="_[0-9]+" name="literal" type="_[0-9]+c?" init="[^"]+" initialized_bytes="01ff0000"[^>]*>
+([^
+]*
+)*  <Variable id="_[0-9]+" name="resource" type="_[0-9]+c?" init="[^"]+" initialized_bytes="00414243ff000000"[^>]*>

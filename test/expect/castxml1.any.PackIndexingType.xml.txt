@@ -1,0 +1,16 @@
+  <TypeAliasTemplate id="_[0-9]+" name="First"[^>]* type="_[0-9]+">
+([^
+]*
+)*    <Argument type_spelling="T\.\.\.\[0\]" type="_[0-9]+"/>
+([^
+]*
+)*  <PackIndexingType id="_[0-9]+" type="_[0-9]+"/>
+([^
+]*
+)*  <PackIndexingType id="_[0-9]+" type="_[0-9]+"/>
+([^
+]*
+)*  <PackIndexingType id="_[0-9]+" dependent="1"/>
+([^
+]*
+)*  <PackIndexingType id="_[0-9]+" dependent="1"/>
