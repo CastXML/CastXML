@@ -771,6 +771,10 @@ class ASTVisitor : public ASTVisitorBase
                                DumpNode const* dn);
 
   // Type node output methods.
+#if LLVM_VERSION_MAJOR >= 14
+  void OutputBitIntType(clang::BitIntType const* t, DumpNode const* dn);
+#endif
+  void OutputComplexType(clang::ComplexType const* t, DumpNode const* dn);
   void OutputVectorType(clang::VectorType const* t, DumpNode const* dn);
   void OutputExtVectorType(clang::ExtVectorType const* t, DumpNode const* dn)
   {
@@ -3104,6 +3108,37 @@ void ASTVisitor::OutputCXXDestructorDecl(clang::CXXDestructorDecl const* d,
   }
   this->OutputFunctionHelper(d, dn, "Destructor", flags,
                              this->GetContextName(d));
+}
+
+#if LLVM_VERSION_MAJOR >= 14
+void ASTVisitor::OutputBitIntType(clang::BitIntType const* t,
+                                  DumpNode const* dn)
+{
+  if (this->Opts.GccXml) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <BitIntType";
+  this->PrintIdAttribute(dn);
+  this->OS << " precision=\"" << t->getNumBits() << "\"";
+  this->OS << " signed=\"" << (t->isSigned() ? 1 : 0) << "\"";
+  this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+  this->OS << "/>\n";
+}
+#endif
+
+void ASTVisitor::OutputComplexType(clang::ComplexType const* t,
+                                   DumpNode const* dn)
+{
+  if (this->Opts.GccXml) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <ComplexType";
+  this->PrintIdAttribute(dn);
+  this->PrintTypeAttribute(t->getElementType(), false);
+  this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+  this->OS << "/>\n";
 }
 
 void ASTVisitor::OutputVectorType(clang::VectorType const* t,

@@ -452,6 +452,23 @@
         </xs:complexType>
       </xs:element>
 
+      <xs:element name="BitIntType">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="precision" type="xs:positiveInteger" use="required" />
+          <xs:attribute name="signed" type="bool" use="required" />
+          <xs:attributeGroup ref="abi" />
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="ComplexType">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attributeGroup ref="abi" />
+        </xs:complexType>
+      </xs:element>
+
       <xs:element name="AtomicType">
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />

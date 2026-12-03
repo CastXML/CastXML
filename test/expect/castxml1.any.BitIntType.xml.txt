@@ -1,0 +1,14 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Typedef id="_1" name="start" type="_2" context="_3" location="f1:5" file="f1" line="5"/>
+  <ElaboratedType id="_2" keyword="struct" type="_4"/>
+  <Struct id="_4" name="" context="_3" location="f1:1" file="f1" line="1" members="_5 _6 _7" size="[0-9]+" align="[0-9]+"/>
+  <Field id="_5" name="a" type="_8" context="_4" access="public" location="f1:2" file="f1" line="2" offset="[0-9]+"/>
+  <Field id="_6" name="b" type="_9" context="_4" access="public" location="f1:3" file="f1" line="3" offset="[0-9]+"/>
+  <Field id="_7" name="c" type="_10" context="_4" access="public" location="f1:4" file="f1" line="4" offset="[0-9]+"/>
+  <BitIntType id="_8" precision="17" signed="1" size="[0-9]+" align="[0-9]+"/>
+  <BitIntType id="_9" precision="18" signed="1" size="[0-9]+" align="[0-9]+"/>
+  <BitIntType id="_10" precision="17" signed="0" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_3" name="::"/>
+  <File id="f1" name=".*/test/input/BitIntType.c"/>
+</CastXML>$
