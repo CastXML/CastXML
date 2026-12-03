@@ -1078,6 +1078,13 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
                                      complete, dq);
       }
     } break;
+    case clang::Type::UnaryTransform: {
+      auto const* utt =
+        static_cast<clang::UnaryTransformType const*>(t.getTypePtr());
+      if (this->Opts.CastXml && utt->isSugared()) {
+        return this->AddTypeDumpNode(DumpType(utt->desugar(), c), complete, dq);
+      }
+    } break;
 #if LLVM_VERSION_MAJOR < 22
     case clang::Type::Elaborated: {
       auto const* et =

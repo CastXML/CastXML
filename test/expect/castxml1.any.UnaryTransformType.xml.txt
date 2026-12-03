@@ -1,0 +1,2 @@
+  <Typedef id="_1" name="start" type="_2"[^>]+/>
+  <FundamentalType id="_2" name="short unsigned int"[^>]+/>

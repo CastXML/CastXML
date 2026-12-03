@@ -874,6 +874,11 @@ if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 5)
   unset(castxml_test_output_custom_start)
 endif()
 
+castxml_test_output_common(castxml1 cxx c++11 UnaryTransformType)
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 19)
+  castxml_test_output_common(castxml1 cxx c++17 UnaryTransformType-callable)
+endif()
+
 if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 11)
   castxml_test_output_common(gccxml cxx c++20 Function-consteval)
   set(castxml_test_output_extra_arguments --castxml-templates=1)

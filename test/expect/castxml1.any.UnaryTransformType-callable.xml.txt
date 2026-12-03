@@ -1,0 +1,14 @@
+  <Typedef id="_1" name="start" type="_2"[^>]+/>
+  <PointerType id="_2" type="_4"[^>]+/>
+  <Namespace id="_3" name="::"/>
+  <FunctionType id="_4" returns="_5">
+    <Argument type="_6"/>
+  </FunctionType>
+  <Typedef id="_5" name="Result" type="_7"[^>]+/>
+  <Typedef id="_6" name="Arg" type="_8c"[^>]+/>
+  <PointerType id="_7" type="_9"[^>]+/>
+  <FundamentalType id="_8" name="long int"[^>]+/>
+  <CvQualifiedType id="_8c" type="_8" const="1"/>
+  <ArrayType id="_9" min="0" max="2" type="_10c"/>
+  <FundamentalType id="_10" name="int"[^>]+/>
+  <CvQualifiedType id="_10c" type="_10" const="1"/>
