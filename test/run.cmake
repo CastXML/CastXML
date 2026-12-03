@@ -66,6 +66,11 @@ foreach(o result stdout stderr ${maybe_xml})
       file(READ "${f}" expect_${o})
       set(expect_${o}_file "${f}")
       if (o STREQUAL "xml")
+        # Record argument passing is target-specific. Assert it in fixtures
+        # that select a target and explicitly test the attribute.
+        if (actual_xml MATCHES "<CastXML " AND NOT expect_xml MATCHES "arg_passing=")
+          string(REGEX REPLACE " arg_passing=\"[^\"]*\"" "" actual_xml "${actual_xml}")
+        endif()
         # C++98 adds throw="" to artificial members.  Later standards do not.
         # Filter this out if not expecting C++98-specific output.
         if (NOT expect_xml_file MATCHES "\\.c\\+\\+98\\.")

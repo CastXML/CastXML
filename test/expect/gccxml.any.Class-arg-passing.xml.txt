@@ -1,0 +1,6 @@
+^<\?xml version="1.0"\?>
+<GCC_XML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5"/>
+  <Struct id="_3" name="Indirect" context="_1" location="f1:2" file="f1" line="2" members="_6 _7 _8 _9 _10" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_4" name="RegisterEligible" context="_1" location="f1:3" file="f1" line="3" members="_11 _12 _13 _14 _15" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_5" name="Forward" context="_1" location="f1:7" file="f1" line="7" incomplete="1"/>

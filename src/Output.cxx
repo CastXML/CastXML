@@ -2307,10 +2307,41 @@ void ASTVisitor::OutputFunctionTypeHelper(clang::FunctionProtoType const* t,
   if (t->isRestrict()) {
     this->OS << " restrict=\"1\"";
   }
+  if (this->Opts.CastXml) {
+    auto const spec = t->getExceptionSpecType();
+    if (spec != clang::EST_Unparsed &&
+        !clang::isUnresolvedExceptionSpec(spec)) {
+#if LLVM_VERSION_MAJOR >= 7
+      auto const canThrow = t->canThrow();
+#elif LLVM_VERSION_MAJOR >= 4
+      auto const canThrow = t->canThrow(this->CTX);
+#else
+      auto const noexceptSpec = t->getNoexceptSpec(this->CTX);
+      auto canThrow = clang::CT_Can;
+      if (noexceptSpec == clang::FunctionProtoType::NR_Nothrow ||
+          spec == clang::EST_DynamicNone) {
+        canThrow = clang::CT_Cannot;
+      } else if (noexceptSpec == clang::FunctionProtoType::NR_Dependent) {
+        canThrow = clang::CT_Dependent;
+      }
+#endif
+      switch (canThrow) {
+        case clang::CT_Cannot:
+          this->OS << " noexcept=\"1\"";
+          break;
+        case clang::CT_Dependent:
+          this->OS << " noexcept=\"dependent\"";
+          break;
+        case clang::CT_Can:
+          break;
+      }
+    }
+  }
   std::vector<std::string> attributes;
   this->GetFunctionTypeAttributes(t, attributes);
   this->PrintAttributesAttribute(attributes);
-  if (t->param_type_begin() != t->param_type_end()) {
+  if (t->param_type_begin() != t->param_type_end() ||
+      (this->Opts.CastXml && t->isVariadic())) {
     this->OS << ">\n";
     for (clang::FunctionProtoType::param_type_iterator
            i = t->param_type_begin(),
@@ -2726,6 +2757,29 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
         !dx->isDependentContext()) {
       this->OS << " trivially_copyable=\""
                << (dx->isTriviallyCopyable() ? 1 : 0) << "\"";
+#if LLVM_VERSION_MAJOR >= 7
+#  if LLVM_VERSION_MAJOR >= 18
+      using clang::RecordArgPassingKind;
+      constexpr auto canPass = RecordArgPassingKind::CanPassInRegs;
+      constexpr auto cannotPass = RecordArgPassingKind::CannotPassInRegs;
+      constexpr auto canNeverPass = RecordArgPassingKind::CanNeverPassInRegs;
+#  else
+      constexpr auto canPass = clang::RecordDecl::APK_CanPassInRegs;
+      constexpr auto cannotPass = clang::RecordDecl::APK_CannotPassInRegs;
+      constexpr auto canNeverPass = clang::RecordDecl::APK_CanNeverPassInRegs;
+#  endif
+      switch (dx->getArgPassingRestrictions()) {
+        case canPass:
+          this->OS << " arg_passing=\"can-pass-in-registers\"";
+          break;
+        case cannotPass:
+          this->OS << " arg_passing=\"cannot-pass-in-registers\"";
+          break;
+        case canNeverPass:
+          this->OS << " arg_passing=\"never-pass-in-registers\"";
+          break;
+      }
+#endif
     }
     if (dx && dx->isAbstract()) {
       this->OS << " abstract=\"1\"";
