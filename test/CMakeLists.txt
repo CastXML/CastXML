@@ -868,6 +868,12 @@ castxml_test_output(GNU-attr-malloc-args)
 castxml_test_output(GNU-va_arg_pack)
 unset(castxml_test_output_extra_arguments)
 
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 5)
+  set(castxml_test_output_custom_start --castxml-start first,equivalent,second)
+  castxml_test_output_common(castxml1 cxx c++17 Function-return-ctad)
+  unset(castxml_test_output_custom_start)
+endif()
+
 if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 11)
   castxml_test_output_common(gccxml cxx c++20 Function-consteval)
   set(castxml_test_output_extra_arguments --castxml-templates=1)

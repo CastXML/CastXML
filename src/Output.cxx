@@ -1055,6 +1055,16 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
         return this->AddTypeDumpNode(DumpType(at->desugar(), c), complete, dq);
       }
     } break;
+#if LLVM_VERSION_MAJOR >= 5
+    case clang::Type::DeducedTemplateSpecialization: {
+      auto const* dts =
+        static_cast<clang::DeducedTemplateSpecializationType const*>(
+          t.getTypePtr());
+      if (this->Opts.CastXml && dts->isSugared()) {
+        return this->AddTypeDumpNode(DumpType(dts->desugar(), c), complete, dq);
+      }
+    } break;
+#endif
     case clang::Type::Decayed: {
       auto const* dt = static_cast<clang::DecayedType const*>(t.getTypePtr());
       return this->AddTypeDumpNode(DumpType(dt->getDecayedType(), c), complete,

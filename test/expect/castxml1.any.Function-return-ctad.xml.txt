@@ -1,0 +1,7 @@
+  <Function id="_1" name="first" returns="_4" context="_5" location="f1:10" file="f1" line="10" mangled="[^"]+"/>
+  <Function id="_2" name="equivalent" returns="_4" context="_5" location="f1:11" file="f1" line="11" mangled="[^"]+"/>
+  <Function id="_3" name="second" returns="_6" context="_5" location="f1:12" file="f1" line="12" mangled="[^"]+"/>
+  <Struct id="_4" name="Box&lt;int&gt;" [^>]+/>
+([^
+]*
+)*  <Struct id="_6" name="Box&lt;long&gt;" [^>]+/>
