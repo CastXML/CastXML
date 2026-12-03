@@ -1,0 +1,10 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Struct id="_1" name="start" context="_2" location="f1:16" file="f1" line="16" trivially_copyable="0" members="_3 _4 _5 _6 _7 _8 _9 _10" bases="_11 _12" size="[0-9]+" align="[0-9]+">
+    <Base type="_11" access="public" virtual="0" offset="0"/>
+    <Base type="_12" access="public" virtual="0" offset="16"/>
+    <VirtualBase type="_13" offset="40"/>
+  </Struct>
+([^
+]*
+)*  <Struct id="_13" name="Virtual" context="_2" location="f1:1" file="f1" line="1" trivially_copyable="0" members="_35 _36 _37 _38 _39 _40 _41 _42" size="[0-9]+" align="[0-9]+"/>

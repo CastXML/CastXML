@@ -1,0 +1,17 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6"/>
+  <Function id="_3" name="immediate" returns="_7" context="_1" location="f1:2" file="f1" line="2" constexpr="1" consteval="1" inline="1" mangled="[^"]+"/>
+  <Function id="_4" name="constant" returns="_7" context="_1" location="f1:3" file="f1" line="3" constexpr="1" inline="1" mangled="[^"]+"/>
+  <FunctionTemplate id="_5" name="immediate_template" context="_1" location="f1:5" file="f1" line="5" type_spelling="T \(T\)" canonical_type="type-parameter-0-0 \(type-parameter-0-0\)" constexpr="1" consteval="1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+  </FunctionTemplate>
+  <FunctionTemplate id="_6" name="constant_template" context="_1" location="f1:6" file="f1" line="6" type_spelling="T \(T\)" canonical_type="type-parameter-0-0 \(type-parameter-0-0\)" constexpr="1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+  </FunctionTemplate>
+  <FundamentalType id="_7" name="int" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Function-consteval.cxx"/>
+</CastXML>$
