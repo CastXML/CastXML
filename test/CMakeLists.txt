@@ -528,6 +528,8 @@ unset(castxml_test_cmd_extra_arguments)
 
 castxml_test_output(ArrayType)
 castxml_test_output(ArrayType-incomplete)
+castxml_test_output_common(castxml1 cxx c++11 VectorType)
+castxml_test_output_common(gccxml cxx c++11 VectorType)
 castxml_test_output(Atomic-int)
 castxml_test_output(Atomic-int-const)
 castxml_test_output(Atomic-ptr)

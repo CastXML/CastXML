@@ -768,6 +768,11 @@ class ASTVisitor : public ASTVisitorBase
                                DumpNode const* dn);
 
   // Type node output methods.
+  void OutputVectorType(clang::VectorType const* t, DumpNode const* dn);
+  void OutputExtVectorType(clang::ExtVectorType const* t, DumpNode const* dn)
+  {
+    this->OutputVectorType(t, dn);
+  }
   void OutputAtomicType(clang::AtomicType const* t, DumpNode const* dn);
   void OutputAutoType(clang::AutoType const* t, DumpNode const* dn);
   void OutputBuiltinType(clang::BuiltinType const* t, DumpNode const* dn);
@@ -3071,6 +3076,21 @@ void ASTVisitor::OutputCXXDestructorDecl(clang::CXXDestructorDecl const* d,
   }
   this->OutputFunctionHelper(d, dn, "Destructor", flags,
                              this->GetContextName(d));
+}
+
+void ASTVisitor::OutputVectorType(clang::VectorType const* t,
+                                  DumpNode const* dn)
+{
+  if (this->Opts.GccXml || t->isDependentType()) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <VectorType";
+  this->PrintIdAttribute(dn);
+  this->PrintTypeAttribute(t->getElementType(), false);
+  this->OS << " count=\"" << t->getNumElements() << "\"";
+  this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+  this->OS << "/>\n";
 }
 
 void ASTVisitor::OutputAtomicType(clang::AtomicType const* t,

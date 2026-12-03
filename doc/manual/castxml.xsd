@@ -433,6 +433,15 @@
         </xs:complexType>
       </xs:element>
 
+      <xs:element name="VectorType">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attribute name="count" type="xs:positiveInteger" use="required" />
+          <xs:attributeGroup ref="abi" />
+        </xs:complexType>
+      </xs:element>
+
       <xs:element name="AtomicType">
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />
