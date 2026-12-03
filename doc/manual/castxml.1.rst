@@ -82,6 +82,27 @@ Remaining options are given to the internal Clang compiler.
   kind describes the declaration in the translation unit. Symbol export
   requires separate information from the built library.
 
+``--castxml-interface=1``
+  With ``--castxml-output=1``, add ABI and C++ interface metadata:
+
+  * Function and variable declarations report language linkage where
+    applicable. Declarations with external formal linkage report visibility,
+    explicit assembly labels, weak attributes, and their expected symbol
+    names. Clang 19 and later include target object-file decoration and
+    report constructor and destructor name variants. These names describe
+    declarations. Actual symbol emission and export depend on the build.
+  * Complete C++ records report whether they are aggregates. Implicit and
+    defaulted members report their effective non-throwing status when Clang
+    has resolved it.
+  * On Clang 19 and later, complete dynamic classes include their
+    complete-object Itanium vtable groups or Microsoft vftables. Address
+    points identify the subobjects and their byte offsets. Slots are indexed
+    relative to that table's address point. Negative indices can refer to
+    ABI bookkeeping entries. Thunk adjustments are in bytes, except for
+    explicitly named table indices. RTTI entries reference a type when RTTI
+    is enabled. Construction vtables and standalone Microsoft vbtable
+    contents are outside this output.
+
 ``--castxml-start <name>[,<name>]...``
   Start AST traversal at declaration(s) with the given qualified name(s).
   Multiple names may be specified as a comma-separated list or by repeating

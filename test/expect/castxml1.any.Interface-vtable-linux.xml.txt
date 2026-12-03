@@ -1,0 +1,20 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Struct id="_[0-9]+" name="start" context="_[0-9]+" location="f1:3" file="f1" line="3" trivially_copyable="0" aggregate="0" members="_[0-9]+ _[0-9]+ _[0-9]+ _[0-9]+ _[0-9]+ _[0-9]+ _[0-9]+ _[0-9]+" bases="_[0-9]+ _[0-9]+" size="128" align="64">
+    <Base type="_[0-9]+" access="public" virtual="0" offset="0"/>
+    <Base type="_[0-9]+" access="public" virtual="0" offset="8"/>
+    <VTable abi="itanium" index="0" address_point="2">
+      <AddressPoint offset="0" type="_[0-9]+"/>
+      <AddressPoint offset="0" type="_[0-9]+"/>
+      <VTableSlot index="-2" kind="offset-to-top" value="0"/>
+      <VTableSlot index="-1" kind="rtti" target="_[0-9]+"/>
+      <VTableSlot index="0" kind="function" target="_[0-9]+"/>
+      <VTableSlot index="1" kind="function" target="_[0-9]+"/>
+    </VTable>
+    <VTable abi="itanium" index="1" address_point="2">
+      <AddressPoint offset="8" type="_[0-9]+"/>
+      <VTableSlot index="-2" kind="offset-to-top" value="-8"/>
+      <VTableSlot index="-1" kind="rtti" target="_[0-9]+"/>
+      <VTableSlot index="0" kind="function" target="_[0-9]+" this_adjustment="-8" return_adjustment="8"/>
+    </VTable>
+  </Struct>

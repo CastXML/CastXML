@@ -120,6 +120,8 @@ int main(int argc_in, char const** argv_in)
     "\n"
     "  --castxml-templates=1\n"
     "    Include template declarations in CastXML output.\n"
+    "  --castxml-interface=1\n"
+    "    Include additional ABI and C++ interface metadata.\n"
     "  --castxml-output=<v>\n"
     "    Write castxml-format output to <src>.xml or file named by '-o'\n"
     "    The <v> specifies the \"epic\" format version number to generate,\n"
@@ -172,6 +174,12 @@ int main(int argc_in, char const** argv_in)
         return 1;
       }
       opts.Templates = true;
+    } else if (strncmp(argv[i], "--castxml-interface=", 20) == 0) {
+      if (opts.Interface || strcmp(argv[i] + 20, "1") != 0) {
+        std::cerr << "error: expected a single --castxml-interface=1\n";
+        return 1;
+      }
+      opts.Interface = true;
     } else if (strncmp(argv[i], "--castxml-output=", 17) == 0) {
       if (!opts.CastXml) {
         opts.CastXml = true;
@@ -355,6 +363,10 @@ int main(int argc_in, char const** argv_in)
   if (opts.Templates &&
       (!opts.CastXml || opts.CastXmlEpicFormatVersion != 1)) {
     std::cerr << "error: --castxml-templates=1 requires --castxml-output=1\n";
+    return 1;
+  }
+  if (opts.Interface && !opts.CastXml) {
+    std::cerr << "error: --castxml-interface=1 requires --castxml-output=1\n";
     return 1;
   }
   if (opts.GccXml && opts.CastXml) {

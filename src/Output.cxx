@@ -44,6 +44,12 @@
 #include "clang/Lex/Preprocessor.h"
 #include "llvm/Support/raw_ostream.h"
 
+#if LLVM_VERSION_MAJOR >= 19
+#  include "clang/AST/VTableBuilder.h"
+#  include <algorithm>
+#  include <tuple>
+#endif
+
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -523,7 +529,11 @@ class ASTVisitor : public ASTVisitorBase
   void PrintNameAttribute(llvm::StringRef name);
 
   /** Print a mangled="..." attribute.  */
+  std::string GetSymbolName(clang::NamedDecl const* d);
   void PrintMangledAttribute(clang::NamedDecl const* d);
+  void PrintSymbolAttributes(clang::NamedDecl const* d,
+                             clang::LanguageLinkage languageLinkage,
+                             bool hasSingleSymbol = true);
 
   /** Print an offset="..." attribute. */
   void PrintOffsetAttribute(unsigned int const& offset);
@@ -756,6 +766,11 @@ class ASTVisitor : public ASTVisitorBase
                           clang::TemplateSpecializationKind kind);
   void OutputNamespaceDecl(clang::NamespaceDecl const* d, DumpNode const* dn);
   void OutputRecordDecl(clang::RecordDecl const* d, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 19
+  void OutputVTables(clang::CXXRecordDecl const* d);
+  void OutputVTableSlots(clang::VTableLayout const& layout, size_t start,
+                         size_t count, unsigned addressPoint, bool microsoft);
+#endif
   void OutputCXXRecordDecl(clang::CXXRecordDecl const* d, DumpNode const* dn);
   void OutputClassTemplatePartialSpecializationDecl(
     clang::ClassTemplatePartialSpecializationDecl const* d,
@@ -866,6 +881,9 @@ private:
 
   // Mangling context for target ABI.
   std::unique_ptr<clang::MangleContext> MangleContext;
+#if LLVM_VERSION_MAJOR >= 19
+  std::unique_ptr<clang::ASTNameGenerator> NameGenerator;
+#endif
 
   // Control declaration and type printing.
   clang::PrintingPolicy PrintingPolicy;
@@ -911,6 +929,11 @@ public:
     , FileBuiltin(false)
     , RequireComplete(true)
     , MangleContext(ctx.createMangleContext())
+#if LLVM_VERSION_MAJOR >= 19
+    , NameGenerator(opts.Interface
+                      ? new clang::ASTNameGenerator(ci.getASTContext())
+                      : nullptr)
+#endif
     , PrintingPolicy(ctx.getPrintingPolicy())
   {
     this->PrintingPolicy.SuppressUnwrittenScope = true;
@@ -1702,7 +1725,7 @@ void ASTVisitor::PrintNameAttribute(llvm::StringRef name)
   this->PrintNameAttribute(std::string(name));
 }
 
-void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
+std::string ASTVisitor::GetSymbolName(clang::NamedDecl const* d)
 {
   // Compute the mangled name.
   std::string s;
@@ -1722,7 +1745,75 @@ void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
     s = s.substr(1);
   }
 
-  this->OS << " mangled=\"" << encodeXML(s) << "\"";
+  return s;
+}
+
+void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
+{
+  this->OS << " mangled=\"" << encodeXML(this->GetSymbolName(d)) << "\"";
+}
+
+void ASTVisitor::PrintSymbolAttributes(clang::NamedDecl const* d,
+                                       clang::LanguageLinkage languageLinkage,
+                                       bool hasSingleSymbol)
+{
+  if (languageLinkage != clang::NoLanguageLinkage) {
+    this->OS << " language_linkage=\""
+             << (languageLinkage == clang::CLanguageLinkage ? "C" : "C++")
+             << "\"";
+  }
+  if (!d->hasExternalFormalLinkage()) {
+    return;
+  }
+  switch (d->getVisibility()) {
+    case clang::DefaultVisibility:
+      this->OS << " visibility=\"default\"";
+      break;
+    case clang::ProtectedVisibility:
+      this->OS << " visibility=\"protected\"";
+      break;
+    case clang::HiddenVisibility:
+      this->OS << " visibility=\"hidden\"";
+      break;
+  }
+  if (d->hasAttr<clang::WeakAttr>()) {
+    this->OS << " weak=\"1\"";
+  }
+  if (d->hasAttr<clang::WeakImportAttr>()) {
+    this->OS << " weak_import=\"1\"";
+  }
+  if (auto const* label = d->getAttr<clang::AsmLabelAttr>()) {
+    this->OS << " asm_label=\"" << encodeXML(label->getLabel().str()) << "\"";
+  }
+#if LLVM_VERSION_MAJOR >= 19
+  if (hasSingleSymbol) {
+    auto symbol = this->NameGenerator->getName(d);
+    if (!symbol.empty() && symbol.find("__castxml") == std::string::npos) {
+      this->OS << " symbol=\"" << encodeXML(symbol) << "\"";
+    }
+  } else {
+    auto variants = this->NameGenerator->getAllManglings(d);
+    std::string joined;
+    for (auto const& variant : variants) {
+      if (variant.find("__castxml") == std::string::npos) {
+        if (!joined.empty()) {
+          joined += ' ';
+        }
+        joined += variant;
+      }
+    }
+    if (!joined.empty()) {
+      this->OS << " symbol_variants=\"" << encodeXML(joined) << "\"";
+    }
+  }
+#else
+  if (hasSingleSymbol) {
+    auto symbol = this->GetSymbolName(d);
+    if (!symbol.empty()) {
+      this->OS << " symbol=\"" << encodeXML(symbol) << "\"";
+    }
+  }
+#endif
 }
 
 void ASTVisitor::PrintOffsetAttribute(unsigned int const& offset)
@@ -2313,6 +2404,13 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
   this->PrintContextAttribute(d);
   this->PrintLocationAttribute(d);
 
+  if (this->Opts.Interface && !d->isDependentContext()) {
+    this->PrintSymbolAttributes(
+      d->getMostRecentDecl(), d->getLanguageLinkage(),
+      !clang::isa<clang::CXXConstructorDecl>(d) &&
+        !clang::isa<clang::CXXDestructorDecl>(d));
+  }
+
   if (flags & FH_Static) {
     this->OS << " static=\"1\"";
   }
@@ -2377,6 +2475,17 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
       if (!d->isImplicit() && hasNonThrowingNoexcept(d)) {
         this->OS << " noexcept=\"1\"";
       }
+    }
+    if (this->Opts.Interface) {
+#if LLVM_VERSION_MAJOR >= 7
+      if ((d->isImplicit() || d->isDefaulted()) &&
+          !clang::isUnresolvedExceptionSpec(fpt->getExceptionSpecType()) &&
+          fpt->getExceptionSpecType() != clang::EST_Unparsed &&
+          !fpt->hasDependentExceptionSpec()) {
+        this->OS << " effective_noexcept=\""
+                 << (fpt->canThrow() == clang::CT_Cannot ? 1 : 0) << "\"";
+      }
+#endif
     }
     this->PrintThrowsAttribute(fpt, dn->Complete);
     if (!clang::isa<clang::CXXConstructorDecl>(d) &&
@@ -2918,6 +3027,166 @@ void ASTVisitor::OutputNamespaceDecl(clang::NamespaceDecl const* d,
   this->OS << "/>\n";
 }
 
+#if LLVM_VERSION_MAJOR >= 19
+void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
+{
+  auto* context = this->CI.getASTContext().getVTableContext();
+  if (auto* microsoft = clang::dyn_cast<clang::MicrosoftVTableContext>(context)) {
+    unsigned table = 0;
+    for (auto const& ptr : microsoft->getVFPtrOffsets(d)) {
+      auto const& layout = microsoft->getVFTableLayout(d, ptr->FullOffsetInMDC);
+      auto components = layout.vtable_components();
+      unsigned addressPoint = !components.empty() &&
+        components.front().getKind() == clang::VTableComponent::CK_RTTI;
+      this->OS << "    <VTable abi=\"microsoft\" index=\"" << table++
+               << "\" address_point=\"" << addressPoint << "\">\n";
+      this->OS << "      <AddressPoint offset=\""
+               << ptr->FullOffsetInMDC.getQuantity() << "\"";
+      if (DumpId id =
+            this->AddDeclDumpNode(ptr->IntroducingObject, false, true)) {
+        this->OS << " type=\"_" << id << "\"";
+      }
+      this->OS << "/>\n";
+      this->OutputVTableSlots(layout, 0, components.size(), addressPoint, true);
+      this->OS << "    </VTable>\n";
+    }
+    return;
+  }
+
+  auto* itanium = clang::cast<clang::ItaniumVTableContext>(context);
+  auto const& layout = itanium->getVTableLayout(d);
+
+  // Clang stores address points in a hash map. Sort before assigning XML IDs.
+  using Point = std::tuple<unsigned, int64_t, unsigned,
+                           clang::CXXRecordDecl const*>;
+  std::vector<Point> points;
+  for (auto const& entry : layout.getAddressPoints()) {
+    auto const* base = entry.first.getBase();
+    points.emplace_back(entry.second.VTableIndex,
+                        entry.first.getBaseOffset().getQuantity(),
+                        base->getLocation().getRawEncoding(), base);
+  }
+  std::sort(points.begin(), points.end(), [](Point const& a, Point const& b) {
+    return std::tie(std::get<0>(a), std::get<1>(a), std::get<2>(a)) <
+      std::tie(std::get<0>(b), std::get<1>(b), std::get<2>(b));
+  });
+
+  auto point = points.begin();
+  for (size_t table = 0; table < layout.getNumVTables(); ++table) {
+    unsigned addressPoint = layout.getAddressPointIndices()[table];
+    this->OS << "    <VTable abi=\"itanium\" index=\"" << table
+             << "\" address_point=\"" << addressPoint << "\">\n";
+    while (point != points.end() && std::get<0>(*point) == table) {
+      this->OS << "      <AddressPoint offset=\"" << std::get<1>(*point)
+               << "\"";
+      if (DumpId id = this->AddDeclDumpNode(std::get<3>(*point), false, true)) {
+        this->OS << " type=\"_" << id << "\"";
+      }
+      this->OS << "/>\n";
+      ++point;
+    }
+    this->OutputVTableSlots(layout, layout.getVTableOffset(table),
+                            layout.getVTableSize(table), addressPoint, false);
+    this->OS << "    </VTable>\n";
+  }
+}
+
+void ASTVisitor::OutputVTableSlots(clang::VTableLayout const& layout,
+                                   size_t start, size_t count,
+                                   unsigned addressPoint, bool microsoft)
+{
+  using Component = clang::VTableComponent;
+  auto thunks = layout.vtable_thunks();
+  auto thunk = std::lower_bound(
+    thunks.begin(), thunks.end(), start,
+    [](clang::VTableLayout::VTableThunkTy const& entry, size_t idx) {
+      return entry.first < idx;
+    });
+  for (size_t i = 0; i < count; ++i) {
+    size_t index = start + i;
+    auto const& component = layout.vtable_components()[index];
+    this->OS << "      <VTableSlot index=\""
+             << static_cast<int64_t>(i) - addressPoint << "\" kind=\"";
+    switch (component.getKind()) {
+      case Component::CK_VCallOffset:
+        this->OS << "vcall-offset\" value=\""
+                 << component.getVCallOffset().getQuantity() << "\"";
+        break;
+      case Component::CK_VBaseOffset:
+        this->OS << "vbase-offset\" value=\""
+                 << component.getVBaseOffset().getQuantity() << "\"";
+        break;
+      case Component::CK_OffsetToTop:
+        this->OS << "offset-to-top\" value=\""
+                 << component.getOffsetToTop().getQuantity() << "\"";
+        break;
+      case Component::CK_RTTI:
+        this->OS << "rtti\"";
+        if (this->CTX.getLangOpts().RTTI) {
+          if (DumpId id =
+                this->AddDeclDumpNode(component.getRTTIDecl(), false, true)) {
+            this->OS << " target=\"_" << id << "\"";
+          }
+        }
+        break;
+      case Component::CK_FunctionPointer:
+      case Component::CK_CompleteDtorPointer:
+      case Component::CK_DeletingDtorPointer:
+      case Component::CK_UnusedFunctionPointer: {
+        auto kind = component.getKind();
+        this->OS << (kind == Component::CK_FunctionPointer ? "function"
+                     : kind == Component::CK_CompleteDtorPointer
+                       ? "complete-destructor"
+                     : kind == Component::CK_DeletingDtorPointer
+                       ? "deleting-destructor"
+                       : "unused-function")
+                 << "\"";
+        auto const* method = kind == Component::CK_UnusedFunctionPointer
+          ? component.getUnusedFunctionDecl()
+          : component.getFunctionDecl();
+        if (DumpId id = this->AddDeclDumpNode(method, false)) {
+          this->OS << " target=\"_" << id << "\"";
+        }
+        break;
+      }
+    }
+    if (thunk != thunks.end() && thunk->first == index) {
+      auto const& adjustment = thunk++->second;
+      this->OS << " this_adjustment=\"" << adjustment.This.NonVirtual
+               << "\" return_adjustment=\"" << adjustment.Return.NonVirtual
+               << "\"";
+      if (microsoft) {
+        auto const& thisVirtual = adjustment.This.Virtual.Microsoft;
+        auto const& returnVirtual = adjustment.Return.Virtual.Microsoft;
+        if (!adjustment.This.Virtual.isEmpty()) {
+          this->OS << " this_vtordisp=\"" << thisVirtual.VtordispOffset
+                   << "\" this_vbptr=\"" << thisVirtual.VBPtrOffset
+                   << "\" this_vbtable_offset=\"" << thisVirtual.VBOffsetOffset
+                   << "\"";
+        }
+        if (!adjustment.Return.Virtual.isEmpty()) {
+          this->OS << " return_vbptr=\"" << returnVirtual.VBPtrOffset
+                   << "\" return_vbtable_index=\"" << returnVirtual.VBIndex
+                   << "\"";
+        }
+      } else {
+        if (!adjustment.This.Virtual.isEmpty()) {
+          this->OS << " this_vcall_offset=\""
+                   << adjustment.This.Virtual.Itanium.VCallOffsetOffset
+                   << "\"";
+        }
+        if (!adjustment.Return.Virtual.isEmpty()) {
+          this->OS << " return_vbase_offset=\""
+                   << adjustment.Return.Virtual.Itanium.VBaseOffsetOffset
+                   << "\"";
+        }
+      }
+    }
+    this->OS << "/>\n";
+  }
+}
+#endif
+
 void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
                                   DumpNode const* dn)
 {
@@ -2939,6 +3208,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
   }
   clang::CXXRecordDecl const* dx = clang::dyn_cast<clang::CXXRecordDecl>(d);
   bool doBases = false;
+#if LLVM_VERSION_MAJOR >= 19
+  bool const doVTables = this->Opts.Interface && dn->Complete && dx &&
+    dx->isCompleteDefinition() && dx->isDynamicClass() &&
+    !dx->isDependentContext() && !dx->isInvalidDecl();
+#endif
 
   this->OS << "  <" << tag;
   this->PrintIdAttribute(dn);
@@ -3000,6 +3274,9 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
           break;
       }
 #endif
+      if (this->Opts.Interface) {
+        this->OS << " aggregate=\"" << (dx->isAggregate() ? 1 : 0) << "\"";
+      }
     }
     if (dx && dx->isAbstract()) {
       this->OS << " abstract=\"1\"";
@@ -3030,7 +3307,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
   }
   this->PrintAttributesAttribute(d);
   this->PrintCommentAttribute(d, dn);
-  if (doBases) {
+  if (doBases
+#if LLVM_VERSION_MAJOR >= 19
+      || doVTables
+#endif
+  ) {
     this->OS << ">\n";
     clang::ASTRecordLayout const& layout = this->CTX.getASTRecordLayout(dx);
     for (clang::CXXRecordDecl::base_class_const_iterator i = dx->bases_begin(),
@@ -3060,6 +3341,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
                  << "\"/>\n";
       }
     }
+#if LLVM_VERSION_MAJOR >= 19
+    if (doVTables) {
+      this->OutputVTables(dx);
+    }
+#endif
     this->OS << "  </" << tag << ">\n";
   } else {
     this->OS << "/>\n";
@@ -3297,6 +3583,10 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
 #endif
   }
 
+  if (this->Opts.Interface && !d->getDeclContext()->isDependentContext() &&
+      !d->getType()->isDependentType()) {
+    this->PrintSymbolAttributes(d->getMostRecentDecl(), d->getLanguageLinkage());
+  }
   bool const isTranslationUnit =
     clang::isa<clang::TranslationUnitDecl>(d->getDeclContext());
   if (!isTranslationUnit) {
