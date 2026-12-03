@@ -237,15 +237,29 @@
     <xs:attribute name="pack" type="xs:int" fixed="1" />
   </xs:complexType>
 
+  <xs:complexType name="TemplateFunctionArgument">
+    <xs:attribute name="type_spelling" type="xs:string" use="required" />
+    <xs:attribute name="type" type="xs:IDREF" />
+    <xs:attribute name="parameter_depth" type="xs:nonNegativeInteger" />
+    <xs:attribute name="parameter_index" type="xs:nonNegativeInteger" />
+  </xs:complexType>
+
   <xs:complexType name="Template">
     <xs:sequence>
       <xs:element name="TemplateParameter" type="TemplateParameter" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="Argument" minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Argument" type="TemplateFunctionArgument" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="Method" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
+          <xs:sequence>
+            <xs:element name="TemplateParameter" type="TemplateParameter" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="Argument" type="TemplateFunctionArgument" minOccurs="0" maxOccurs="unbounded" />
+          </xs:sequence>
+          <xs:attribute name="kind" type="xs:string" />
+          <xs:attribute name="name" type="xs:string" use="required" />
           <xs:attribute name="type_spelling" type="xs:string" use="required" />
-          <xs:attribute name="type" type="xs:IDREF" />
-          <xs:attribute name="parameter_depth" type="xs:nonNegativeInteger" />
-          <xs:attribute name="parameter_index" type="xs:nonNegativeInteger" />
+          <xs:attribute name="access" type="access" />
+          <xs:attribute name="static" type="bool" />
+          <xs:attribute name="explicit" type="xs:int" fixed="1" />
         </xs:complexType>
       </xs:element>
       <xs:element name="Constraint" minOccurs="0" maxOccurs="unbounded">
@@ -261,6 +275,7 @@
     <xs:attribute name="access" type="access" />
     <xs:attribute name="type_spelling" type="xs:string" />
     <xs:attribute name="canonical_type" type="xs:string" />
+    <xs:attribute name="constexpr" type="xs:int" fixed="1" />
     <xs:attributeGroup ref="location" />
   </xs:complexType>
 
