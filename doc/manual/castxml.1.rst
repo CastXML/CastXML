@@ -91,6 +91,9 @@ Remaining options are given to the internal Clang compiler.
     names. Clang 19 and later include target object-file decoration and
     report constructor and destructor name variants. These names describe
     declarations. Actual symbol emission and export depend on the build.
+  * Function prototypes report their Clang calling convention. Macro wrappers
+    around type attributes are unwrapped on Clang 12 and later. Member pointer
+    types whose layout Clang can determine report size and alignment in bits.
   * Complete C++ records report whether they are aggregates. Implicit and
     defaulted members report their effective non-throwing status when Clang
     has resolved it.

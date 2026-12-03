@@ -17,4 +17,14 @@
 )*  <Struct[^>]* name="NonAggregate"[^>]* aggregate="0"[^>]* size="32"[^>]* align="32"[^>]*>
 ([^
 ]*
+)*  <OffsetType[^>]* size="32" align="32"[^>]*>
+  <PointerType[^>]* size="64" align="64"[^>]*>
+([^
+]*
+)*  <OffsetType id="_[0-9]+" basetype="_[0-9]+" type="_[0-9]+"/>
+([^
+]*
 )*  <Constructor[^>]* name="NotNothrow"[^>]* language_linkage="C\+\+"[^>]* visibility="default"[^>]* symbol_variants="[^" ]+[^"]*"[^>]* effective_noexcept="0"[^>]*>
+([^
+]*
+)*  <FunctionType[^>]* calling_convention="sysv_abi"[^>]*>

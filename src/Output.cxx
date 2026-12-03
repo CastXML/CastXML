@@ -42,6 +42,7 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Lex/Lexer.h"
 #include "clang/Lex/Preprocessor.h"
+#include "clang/Sema/Sema.h"
 #include "llvm/Support/raw_ostream.h"
 
 #if LLVM_VERSION_MAJOR >= 19
@@ -530,6 +531,9 @@ class ASTVisitor : public ASTVisitorBase
 
   /** Print a mangled="..." attribute.  */
   std::string GetSymbolName(clang::NamedDecl const* d);
+  bool CanMeasureMemberPointer(clang::MemberPointerType const* t,
+                               clang::Type const* classType) const;
+  void PrintCallingConventionAttribute(clang::FunctionProtoType const* t);
   void PrintMangledAttribute(clang::NamedDecl const* d);
   void PrintSymbolAttributes(clang::NamedDecl const* d,
                              clang::LanguageLinkage languageLinkage,
@@ -827,7 +831,9 @@ class ASTVisitor : public ASTVisitorBase
   void OutputMethodType(clang::FunctionProtoType const* t,
                         clang::Type const* c, DumpNode const* dn);
   void OutputOffsetType(clang::QualType t, clang::Type const* c,
-                        DumpNode const* dn);
+                        DumpNode const* dn,
+                        clang::MemberPointerType const* pointer);
+
   void OutputPointerType(clang::PointerType const* t, DumpNode const* dn);
 
 #if LLVM_VERSION_MAJOR >= 22
@@ -1077,6 +1083,16 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
       return this->AddTypeDumpNode(DumpType(at->getEquivalentType(), c),
                                    complete, dq);
     } break;
+#if LLVM_VERSION_MAJOR >= 12
+    case clang::Type::MacroQualified: {
+      if (this->Opts.Interface) {
+        auto const* mt =
+          static_cast<clang::MacroQualifiedType const*>(t.getTypePtr());
+        return this->AddTypeDumpNode(DumpType(mt->getUnderlyingType(), c),
+                                     complete, dq);
+      }
+    } break;
+#endif
     case clang::Type::Auto: {
       auto const* at = static_cast<clang::AutoType const*>(t.getTypePtr());
       if (at->isSugared()) {
@@ -1816,6 +1832,13 @@ void ASTVisitor::PrintSymbolAttributes(clang::NamedDecl const* d,
 #endif
 }
 
+void ASTVisitor::PrintCallingConventionAttribute(
+  clang::FunctionProtoType const* t)
+{
+  this->OS << " calling_convention=\""
+           << clang::FunctionType::getNameForCallConv(t->getCallConv()) << "\"";
+}
+
 void ASTVisitor::PrintOffsetAttribute(unsigned int const& offset)
 {
   this->OS << " offset=\"" << offset << "\"";
@@ -2477,6 +2500,7 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
       }
     }
     if (this->Opts.Interface) {
+      this->PrintCallingConventionAttribute(fpt);
 #if LLVM_VERSION_MAJOR >= 7
       if ((d->isImplicit() || d->isDefaulted()) &&
           !clang::isUnresolvedExceptionSpec(fpt->getExceptionSpecType()) &&
@@ -2573,6 +2597,9 @@ void ASTVisitor::OutputFunctionTypeHelper(clang::FunctionProtoType const* t,
           break;
       }
     }
+  }
+  if (this->Opts.Interface) {
+    this->PrintCallingConventionAttribute(t);
   }
   std::vector<std::string> attributes;
   this->GetFunctionTypeAttributes(t, attributes);
@@ -3894,6 +3921,23 @@ void ASTVisitor::OutputRValueReferenceType(clang::RValueReferenceType const* t,
   this->OS << "/>\n";
 }
 
+bool ASTVisitor::CanMeasureMemberPointer(
+  clang::MemberPointerType const* t, clang::Type const* classType) const
+{
+  auto const* record = classType->getAsCXXRecordDecl();
+  if (!record || t->isDependentType() || classType->isIncompleteType() ||
+      record->isInvalidDecl()) {
+    return false;
+  }
+  if (this->CTX.getTargetInfo().getCXXABI().isMicrosoft()) {
+    // A typedef alone need not lock in the Microsoft inheritance model.
+    // Use Sema's completeness check before asking Clang for the type layout.
+    return this->CI.getSema().isCompleteType(record->getLocation(),
+                                             clang::QualType(t, 0));
+  }
+  return true;
+}
+
 void ASTVisitor::OutputMemberPointerType(clang::MemberPointerType const* t,
                                          DumpNode const* dn)
 {
@@ -3905,12 +3949,15 @@ void ASTVisitor::OutputMemberPointerType(clang::MemberPointerType const* t,
 #endif
     ;
   if (t->isMemberDataPointerType()) {
-    this->OutputOffsetType(t->getPointeeType(), c, dn);
+    this->OutputOffsetType(t->getPointeeType(), c, dn, t);
   } else {
     this->OS << "  <PointerType";
     this->PrintIdAttribute(dn);
     DumpId id = this->AddTypeDumpNode(DumpType(t->getPointeeType(), c), false);
     this->OS << " type=\"_" << id << "\"";
+    if (this->Opts.Interface && this->CanMeasureMemberPointer(t, c)) {
+      this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+    }
     this->OS << "/>\n";
   }
 }
@@ -3922,12 +3969,16 @@ void ASTVisitor::OutputMethodType(clang::FunctionProtoType const* t,
 }
 
 void ASTVisitor::OutputOffsetType(clang::QualType t, clang::Type const* c,
-                                  DumpNode const* dn)
+                                  DumpNode const* dn,
+                                  clang::MemberPointerType const* pointer)
 {
   this->OS << "  <OffsetType";
   this->PrintIdAttribute(dn);
   this->PrintBaseTypeAttribute(c, dn->Complete);
   this->PrintTypeAttribute(t, dn->Complete);
+  if (this->Opts.Interface && this->CanMeasureMemberPointer(pointer, c)) {
+    this->PrintABIAttributes(this->CTX.getTypeInfo(pointer));
+  }
   this->OS << "/>\n";
 }
 

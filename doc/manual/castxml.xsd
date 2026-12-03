@@ -123,6 +123,7 @@
     <xs:attributeGroup ref="templateInstance" />
     <xs:attributeGroup ref="symbolMetadata" />
     <xs:attribute name="effective_noexcept" type="xs:boolean" />
+    <xs:attribute name="calling_convention" type="xs:string" />
     <xs:attribute name="id" type="xs:ID" />
     <!-- Artificial members or anonymous structs (like ctor) might have an empty name. -->
     <xs:attribute name="name" type="nameOrEmpty" />
@@ -177,6 +178,7 @@
       </xs:element>
       <xs:element name="Ellipsis" minOccurs="0" />
     </xs:sequence>
+    <xs:attribute name="calling_convention" type="xs:string" />
     <xs:attribute name="id" type="xs:ID" />
     <xs:attribute name="returns" type="xs:IDREF" />
     <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
@@ -606,7 +608,6 @@
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="type" type="xs:IDREF" />
-          <!-- Member function pointers lack ABI information. -->
           <xs:attributeGroup ref="optionalAbi" />
         </xs:complexType>
       </xs:element>
@@ -624,6 +625,7 @@
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="basetype" type="xs:IDREF" />
           <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attributeGroup ref="optionalAbi" />
         </xs:complexType>
       </xs:element>
 
