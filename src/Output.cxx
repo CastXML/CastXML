@@ -938,10 +938,17 @@ ASTVisitor::DumpId ASTVisitor::AddDeclDumpNode(clang::Decl const* d,
   // Skip declarations our output formats do not support.
   if (clang::FunctionDecl const* fd =
         clang::dyn_cast<clang::FunctionDecl>(d)) {
-    if (fd->isDeleted() &&
-        (!this->Opts.CastXml || fd->isImplicit() ||
-         !fd->isDeletedAsWritten())) {
-      return DumpId();
+    if (fd->isDeleted()) {
+      // Among the operators that can be defaulted, only assignment is a
+      // special member. Keep the existing omission of deleted special members
+      // unless the user actually wrote "= delete".
+      bool defaultedComparison = fd->isDefaulted() &&
+        fd->isOverloadedOperator() &&
+        fd->getOverloadedOperator() != clang::OO_Equal;
+      if (!this->Opts.CastXml || fd->isImplicit() ||
+          !(fd->isDeletedAsWritten() || defaultedComparison)) {
+        return DumpId();
+      }
     }
 
     if (fd->getLiteralIdentifier()) {
@@ -2218,7 +2225,7 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
   if (flags & FH_Pure) {
     this->OS << " pure_virtual=\"1\"";
   }
-  if (this->Opts.CastXml && d->isDeletedAsWritten()) {
+  if (this->Opts.CastXml && d->isDeleted()) {
     this->OS << " deleted=\"1\"";
   }
   if (this->Opts.CastXml && !d->isImplicit() && d->isConstexpr()) {
