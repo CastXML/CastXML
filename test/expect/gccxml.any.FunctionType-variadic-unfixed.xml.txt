@@ -1,0 +1,8 @@
+^<\?xml version="1.0"\?>
+<GCC_XML[^>]*>
+  <Typedef id="_1" name="start" type="_2" context="_3" location="f1:1" file="f1" line="1"/>
+  <FunctionType id="_2" returns="_4"/>
+  <FundamentalType id="_4" name="void" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_3" name="::"/>
+  <File id="f1" name=".*/test/input/FunctionType-variadic-unfixed.cxx"/>
+</GCC_XML>$

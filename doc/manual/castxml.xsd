@@ -160,6 +160,14 @@
     <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="volatile" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="restrict" type="xs:int" use="optional" fixed="1" />
+    <xs:attribute name="noexcept" use="optional">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="1" />
+          <xs:enumeration value="dependent" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="attributes" type="attributes" use="optional" />
     <xs:attribute name="deprecation" type="name" use="optional"/>
     <xs:attribute name="annotation" type="name" use="optional"/>
@@ -188,6 +196,15 @@
     <!-- All of the following attributes are for complete declarations only. -->
     <!-- C++ language trait for a complete, non-dependent C++ record. -->
     <xs:attribute name="trivially_copyable" type="xs:boolean" use="optional" />
+    <xs:attribute name="arg_passing" use="optional">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="can-pass-in-registers" />
+          <xs:enumeration value="cannot-pass-in-registers" />
+          <xs:enumeration value="never-pass-in-registers" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="abstract" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="members" type="xs:IDREFS" use="optional" />
     <xs:attribute name="bases" type="access-prefixed-ids" use="optional" />
