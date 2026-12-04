@@ -26,6 +26,7 @@ struct Options
     , GccXml(false)
     , CastXml(false)
     , Templates(false)
+    , Interface(false)
     , HaveCC(false)
     , HaveStd(false)
     , HaveTarget(false)
@@ -36,6 +37,7 @@ struct Options
   bool GccXml;
   bool CastXml;
   bool Templates;
+  bool Interface;
   bool HaveCC;
   bool HaveStd;
   bool HaveTarget;

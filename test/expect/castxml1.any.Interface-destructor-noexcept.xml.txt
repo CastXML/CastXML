@@ -1,0 +1,4 @@
+  <Destructor[^>]* name="NonThrowing"[^>]* effective_noexcept="1"[^>]*/>
+([^
+]*
+)*  <Destructor[^>]* name="Throwing"[^>]* effective_noexcept="0"[^>]*/>

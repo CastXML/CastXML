@@ -94,6 +94,16 @@
     <xs:attribute name="line" type="xs:unsignedLong" use="optional" />
   </xs:attributeGroup>
 
+  <xs:attributeGroup name="symbolMetadata">
+    <xs:attribute name="language_linkage" type="xs:string" />
+    <xs:attribute name="symbol" type="xs:string" />
+    <xs:attribute name="symbol_variants" type="xs:string" />
+    <xs:attribute name="asm_label" type="xs:string" />
+    <xs:attribute name="visibility" type="xs:string" />
+    <xs:attribute name="weak" type="xs:int" fixed="1" />
+    <xs:attribute name="weak_import" type="xs:int" fixed="1" />
+  </xs:attributeGroup>
+
   <xs:complexType name="Function">
     <xs:sequence>
       <xs:element name="Argument" minOccurs="0" maxOccurs="unbounded">
@@ -111,6 +121,9 @@
       <xs:element name="Ellipsis" minOccurs="0" />
     </xs:sequence>
     <xs:attributeGroup ref="templateInstance" />
+    <xs:attributeGroup ref="symbolMetadata" />
+    <xs:attribute name="effective_noexcept" type="xs:boolean" />
+    <xs:attribute name="calling_convention" type="xs:string" />
     <xs:attribute name="id" type="xs:ID" />
     <!-- Artificial members or anonymous structs (like ctor) might have an empty name. -->
     <xs:attribute name="name" type="nameOrEmpty" />
@@ -139,6 +152,7 @@
       <xs:extension base="Function">
         <xs:attribute name="access" type="access" />
         <xs:attribute name="explicit" type="xs:int" use="optional" fixed="1" />
+        <xs:attribute name="volatile" type="xs:int" use="optional" fixed="1" />
         <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
         <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
         <xs:attribute name="virtual" type="xs:int" use="optional" fixed="1" />
@@ -164,6 +178,7 @@
       </xs:element>
       <xs:element name="Ellipsis" minOccurs="0" />
     </xs:sequence>
+    <xs:attribute name="calling_convention" type="xs:string" />
     <xs:attribute name="id" type="xs:ID" />
     <xs:attribute name="returns" type="xs:IDREF" />
     <xs:attribute name="const" type="xs:int" use="optional" fixed="1" />
@@ -199,6 +214,7 @@
           <xs:attribute name="offset" type="xs:unsignedLong" use="required" />
         </xs:complexType>
       </xs:element>
+      <xs:element name="VTable" type="VTable" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attributeGroup ref="templateInstance" />
     <xs:attribute name="id" type="xs:ID" />
@@ -221,6 +237,7 @@
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
+    <xs:attribute name="aggregate" type="xs:boolean" />
     <xs:attribute name="abstract" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="members" type="xs:IDREFS" use="optional" />
     <xs:attribute name="bases" type="access-prefixed-ids" use="optional" />
@@ -232,6 +249,37 @@
     <xs:attribute name="attributes" type="attributes" use="optional" />
     <xs:attribute name="deprecation" type="name" use="optional"/>
     <xs:attribute name="annotation" type="name" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="VTable">
+    <xs:sequence>
+      <xs:element name="AddressPoint" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attribute name="offset" type="xs:long" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="VTableSlot" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="index" type="xs:long" use="required" />
+          <xs:attribute name="kind" type="xs:string" use="required" />
+          <xs:attribute name="target" type="xs:IDREF" />
+          <xs:attribute name="value" type="xs:long" />
+          <xs:attribute name="this_adjustment" type="xs:long" />
+          <xs:attribute name="return_adjustment" type="xs:long" />
+          <xs:attribute name="this_vcall_offset" type="xs:long" />
+          <xs:attribute name="return_vbase_offset" type="xs:long" />
+          <xs:attribute name="this_vtordisp" type="xs:long" />
+          <xs:attribute name="this_vbptr" type="xs:long" />
+          <xs:attribute name="this_vbtable_offset" type="xs:long" />
+          <xs:attribute name="return_vbptr" type="xs:unsignedLong" />
+          <xs:attribute name="return_vbtable_index" type="xs:unsignedLong" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="abi" type="xs:string" use="required" />
+    <xs:attribute name="index" type="xs:unsignedLong" use="required" />
+    <xs:attribute name="address_point" type="xs:unsignedLong" use="required" />
   </xs:complexType>
 
   <xs:attributeGroup name="templateInstance">
@@ -312,6 +360,7 @@
     <xs:attribute name="type_spelling" type="xs:string" />
     <xs:attribute name="canonical_type" type="xs:string" />
     <xs:attribute name="constexpr" type="xs:int" fixed="1" />
+    <xs:attribute name="type" type="xs:IDREF" />
     <xs:attribute name="consteval" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
     <xs:attributeGroup ref="location" />
@@ -428,6 +477,7 @@
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="name" type="name" />
           <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attribute name="initialized_bytes" type="xs:hexBinary" />
           <xs:attribute name="init" type="expression" use="optional" />
           <xs:attribute name="context" type="xs:IDREF" use="optional" />
           <xs:attribute name="access" type="access" use="optional" />
@@ -438,6 +488,7 @@
           <xs:attribute name="align" type="xs:unsignedLong" use="optional" />
           <xs:attribute name="inline" type="xs:int" use="optional" fixed="1" />
           <xs:attribute name="mangled" type="xs:string" />
+          <xs:attributeGroup ref="symbolMetadata" />
           <xs:attribute name="attributes" type="attributes" use="optional" />
           <xs:attribute name="comment" type="xs:IDREF" use="optional" />
           <xs:attribute name="deprecation" type="name" use="optional"/>
@@ -557,8 +608,15 @@
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="type" type="xs:IDREF" />
-          <!-- Member function pointers lack ABI information. -->
           <xs:attributeGroup ref="optionalAbi" />
+        </xs:complexType>
+      </xs:element>
+
+      <xs:element name="PackIndexingType">
+        <xs:complexType>
+          <xs:attribute name="id" type="xs:ID" />
+          <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attribute name="dependent" type="xs:int" fixed="1" />
         </xs:complexType>
       </xs:element>
 
@@ -567,6 +625,7 @@
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="basetype" type="xs:IDREF" />
           <xs:attribute name="type" type="xs:IDREF" />
+          <xs:attributeGroup ref="optionalAbi" />
         </xs:complexType>
       </xs:element>
 

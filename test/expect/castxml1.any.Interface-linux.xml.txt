@@ -1,0 +1,33 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+([^
+]*
+)*  <Function[^>]* name="version"[^>]* language_linkage="C"[^>]* visibility="default"[^>]* asm_label="public_v2"[^>]* symbol="public_v2"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="data"[^>]* language_linkage="C"[^>]* visibility="default"[^>]* asm_label="public_data"[^>]* symbol="public_data"[^>]*>
+([^
+]*
+)*  <Function[^>]* name="private_symbol"[^>]* language_linkage="C\+\+"[^>]* visibility="hidden"[^>]*>
+([^
+]*
+)*  <Function[^>]* name="weak_symbol"[^>]* language_linkage="C\+\+"[^>]* visibility="default"[^>]* weak="1"[^>]*>
+([^
+]*
+)*  <Struct[^>]* name="Aggregate"[^>]* aggregate="1"[^>]* size="32"[^>]* align="32"[^>]*>
+([^
+]*
+)*  <Struct[^>]* name="NonAggregate"[^>]* aggregate="0"[^>]* size="32"[^>]* align="32"[^>]*>
+([^
+]*
+)*  <OffsetType[^>]* size="64" align="64"[^>]*>
+  <PointerType[^>]* size="128" align="64"[^>]*>
+([^
+]*
+)*  <OffsetType id="_[0-9]+" basetype="_[0-9]+" type="_[0-9]+"/>
+([^
+]*
+)*  <Constructor[^>]* name="NotNothrow"[^>]* language_linkage="C\+\+"[^>]* visibility="default"[^>]* symbol_variants="[^" ]+[^"]*"[^>]* effective_noexcept="0"[^>]*>
+([^
+]*
+)*  <FunctionType[^>]* calling_convention="ms_abi"[^>]*>

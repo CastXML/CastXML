@@ -42,7 +42,14 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Lex/Lexer.h"
 #include "clang/Lex/Preprocessor.h"
+#include "clang/Sema/Sema.h"
 #include "llvm/Support/raw_ostream.h"
+
+#if LLVM_VERSION_MAJOR >= 19
+#  include "clang/AST/VTableBuilder.h"
+#  include <algorithm>
+#  include <tuple>
+#endif
 
 #include <fstream>
 #include <iomanip>
@@ -523,7 +530,14 @@ class ASTVisitor : public ASTVisitorBase
   void PrintNameAttribute(llvm::StringRef name);
 
   /** Print a mangled="..." attribute.  */
+  std::string GetSymbolName(clang::NamedDecl const* d);
+  bool CanMeasureMemberPointer(clang::MemberPointerType const* t,
+                               clang::Type const* classType) const;
+  void PrintCallingConventionAttribute(clang::FunctionProtoType const* t);
   void PrintMangledAttribute(clang::NamedDecl const* d);
+  void PrintSymbolAttributes(clang::NamedDecl const* d,
+                             clang::LanguageLinkage languageLinkage,
+                             bool hasSingleSymbol = true);
 
   /** Print an offset="..." attribute. */
   void PrintOffsetAttribute(unsigned int const& offset);
@@ -534,6 +548,7 @@ class ASTVisitor : public ASTVisitorBase
 
   /** Print init="..." attribute. */
   void PrintInitAttribute(clang::Expr const* init);
+  void PrintInitializedBytes(clang::VarDecl const* d);
 
   /** Print a basetype="..." attribute with the XML IDREF for
       the given type.  Also queues the given type for later output.  */
@@ -755,6 +770,11 @@ class ASTVisitor : public ASTVisitorBase
                           clang::TemplateSpecializationKind kind);
   void OutputNamespaceDecl(clang::NamespaceDecl const* d, DumpNode const* dn);
   void OutputRecordDecl(clang::RecordDecl const* d, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 19
+  void OutputVTables(clang::CXXRecordDecl const* d);
+  void OutputVTableSlots(clang::VTableLayout const& layout, size_t start,
+                         size_t count, unsigned addressPoint, bool microsoft);
+#endif
   void OutputCXXRecordDecl(clang::CXXRecordDecl const* d, DumpNode const* dn);
   void OutputClassTemplatePartialSpecializationDecl(
     clang::ClassTemplatePartialSpecializationDecl const* d,
@@ -790,6 +810,10 @@ class ASTVisitor : public ASTVisitorBase
     this->OutputVectorType(t, dn);
   }
   void OutputAtomicType(clang::AtomicType const* t, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 19
+  void OutputPackIndexingType(clang::PackIndexingType const* t,
+                              DumpNode const* dn);
+#endif
   void OutputAutoType(clang::AutoType const* t, DumpNode const* dn);
   void OutputBuiltinType(clang::BuiltinType const* t, DumpNode const* dn);
   void OutputConstantArrayType(clang::ConstantArrayType const* t,
@@ -807,7 +831,9 @@ class ASTVisitor : public ASTVisitorBase
   void OutputMethodType(clang::FunctionProtoType const* t,
                         clang::Type const* c, DumpNode const* dn);
   void OutputOffsetType(clang::QualType t, clang::Type const* c,
-                        DumpNode const* dn);
+                        DumpNode const* dn,
+                        clang::MemberPointerType const* pointer);
+
   void OutputPointerType(clang::PointerType const* t, DumpNode const* dn);
 
 #if LLVM_VERSION_MAJOR >= 22
@@ -861,6 +887,9 @@ private:
 
   // Mangling context for target ABI.
   std::unique_ptr<clang::MangleContext> MangleContext;
+#if LLVM_VERSION_MAJOR >= 19
+  std::unique_ptr<clang::ASTNameGenerator> NameGenerator;
+#endif
 
   // Control declaration and type printing.
   clang::PrintingPolicy PrintingPolicy;
@@ -906,6 +935,11 @@ public:
     , FileBuiltin(false)
     , RequireComplete(true)
     , MangleContext(ctx.createMangleContext())
+#if LLVM_VERSION_MAJOR >= 19
+    , NameGenerator(opts.Interface
+                      ? new clang::ASTNameGenerator(ci.getASTContext())
+                      : nullptr)
+#endif
     , PrintingPolicy(ctx.getPrintingPolicy())
   {
     this->PrintingPolicy.SuppressUnwrittenScope = true;
@@ -1049,6 +1083,16 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
       return this->AddTypeDumpNode(DumpType(at->getEquivalentType(), c),
                                    complete, dq);
     } break;
+#if LLVM_VERSION_MAJOR >= 12
+    case clang::Type::MacroQualified: {
+      if (this->Opts.Interface) {
+        auto const* mt =
+          static_cast<clang::MacroQualifiedType const*>(t.getTypePtr());
+        return this->AddTypeDumpNode(DumpType(mt->getUnderlyingType(), c),
+                                     complete, dq);
+      }
+    } break;
+#endif
     case clang::Type::Auto: {
       auto const* at = static_cast<clang::AutoType const*>(t.getTypePtr());
       if (at->isSugared()) {
@@ -1697,7 +1741,7 @@ void ASTVisitor::PrintNameAttribute(llvm::StringRef name)
   this->PrintNameAttribute(std::string(name));
 }
 
-void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
+std::string ASTVisitor::GetSymbolName(clang::NamedDecl const* d)
 {
   // Compute the mangled name.
   std::string s;
@@ -1717,7 +1761,82 @@ void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
     s = s.substr(1);
   }
 
-  this->OS << " mangled=\"" << encodeXML(s) << "\"";
+  return s;
+}
+
+void ASTVisitor::PrintMangledAttribute(clang::NamedDecl const* d)
+{
+  this->OS << " mangled=\"" << encodeXML(this->GetSymbolName(d)) << "\"";
+}
+
+void ASTVisitor::PrintSymbolAttributes(clang::NamedDecl const* d,
+                                       clang::LanguageLinkage languageLinkage,
+                                       bool hasSingleSymbol)
+{
+  if (languageLinkage != clang::NoLanguageLinkage) {
+    this->OS << " language_linkage=\""
+             << (languageLinkage == clang::CLanguageLinkage ? "C" : "C++")
+             << "\"";
+  }
+  if (!d->hasExternalFormalLinkage()) {
+    return;
+  }
+  switch (d->getVisibility()) {
+    case clang::DefaultVisibility:
+      this->OS << " visibility=\"default\"";
+      break;
+    case clang::ProtectedVisibility:
+      this->OS << " visibility=\"protected\"";
+      break;
+    case clang::HiddenVisibility:
+      this->OS << " visibility=\"hidden\"";
+      break;
+  }
+  if (d->hasAttr<clang::WeakAttr>()) {
+    this->OS << " weak=\"1\"";
+  }
+  if (d->hasAttr<clang::WeakImportAttr>()) {
+    this->OS << " weak_import=\"1\"";
+  }
+  if (auto const* label = d->getAttr<clang::AsmLabelAttr>()) {
+    this->OS << " asm_label=\"" << encodeXML(label->getLabel().str()) << "\"";
+  }
+#if LLVM_VERSION_MAJOR >= 19
+  if (hasSingleSymbol) {
+    auto symbol = this->NameGenerator->getName(d);
+    if (!symbol.empty() && symbol.find("__castxml") == std::string::npos) {
+      this->OS << " symbol=\"" << encodeXML(symbol) << "\"";
+    }
+  } else {
+    auto variants = this->NameGenerator->getAllManglings(d);
+    std::string joined;
+    for (auto const& variant : variants) {
+      if (variant.find("__castxml") == std::string::npos) {
+        if (!joined.empty()) {
+          joined += ' ';
+        }
+        joined += variant;
+      }
+    }
+    if (!joined.empty()) {
+      this->OS << " symbol_variants=\"" << encodeXML(joined) << "\"";
+    }
+  }
+#else
+  if (hasSingleSymbol) {
+    auto symbol = this->GetSymbolName(d);
+    if (!symbol.empty()) {
+      this->OS << " symbol=\"" << encodeXML(symbol) << "\"";
+    }
+  }
+#endif
+}
+
+void ASTVisitor::PrintCallingConventionAttribute(
+  clang::FunctionProtoType const* t)
+{
+  this->OS << " calling_convention=\""
+           << clang::FunctionType::getNameForCallConv(t->getCallConv()) << "\"";
 }
 
 void ASTVisitor::PrintOffsetAttribute(unsigned int const& offset)
@@ -1753,6 +1872,40 @@ void ASTVisitor::PrintInitAttribute(clang::Expr const* init)
   init->printPretty(rso, &ph, this->PrintingPolicy);
   this->OS << encodeXML(rso.str());
   this->OS << "\"";
+}
+
+void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
+{
+  auto const* init = d->getInit();
+  if (d->isInvalidDecl() || !d->isConstexpr() || !init ||
+      init->isValueDependent() || this->CTX.getCharWidth() != 8) {
+    return;
+  }
+  auto const* array = this->CTX.getAsConstantArrayType(d->getType());
+  if (!array ||
+      !array->getElementType()->isSpecificBuiltinType(clang::BuiltinType::UChar) ||
+      array->getSize().getLimitedValue() > 64) {
+    return;
+  }
+  auto const* value = d->evaluateValue();
+  if (!value || !value->isArray()) {
+    return;
+  }
+  static char const digits[] = "0123456789abcdef";
+  std::string hex;
+  hex.reserve(2 * value->getArraySize());
+  for (unsigned i = 0; i < value->getArraySize(); ++i) {
+    auto const& elt = i < value->getArrayInitializedElts()
+      ? value->getArrayInitializedElt(i)
+      : value->getArrayFiller();
+    if (!elt.isInt()) {
+      return;
+    }
+    unsigned byte = elt.getInt().getZExtValue();
+    hex += digits[byte >> 4];
+    hex += digits[byte & 15];
+  }
+  this->OS << " initialized_bytes=\"" << hex << "\"";
 }
 
 void ASTVisitor::PrintBaseTypeAttribute(clang::Type const* c, bool complete)
@@ -1803,6 +1956,20 @@ void ASTVisitor::PrintLocationAttribute(clang::Decl const* d)
 bool ASTVisitor::PrintHelpStmt(clang::Stmt const* s, llvm::raw_ostream& os)
 {
   switch (s->getStmtClass()) {
+#if LLVM_VERSION_MAJOR >= 19 && LLVM_VERSION_MAJOR < 21
+    case clang::Stmt::EmbedExprClass: {
+      // These Clang releases abort when printing an EmbedExpr.
+      auto const* embed = clang::cast<clang::EmbedExpr>(s);
+      auto bytes = embed->getDataStringLiteral()->getBytes().substr(
+        embed->getStartingElementPos(), embed->getDataElementCount());
+      char const* separator = "";
+      for (unsigned char byte : bytes) {
+        os << separator << static_cast<unsigned>(byte);
+        separator = ", ";
+      }
+      return true;
+    }
+#endif
     case clang::Stmt::CStyleCastExprClass: {
       // Duplicate clang::StmtPrinter::VisitCStyleCastExpr
       // but with canonical type so we do not print an unqualified name.
@@ -2260,6 +2427,13 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
   this->PrintContextAttribute(d);
   this->PrintLocationAttribute(d);
 
+  if (this->Opts.Interface && !d->isDependentContext()) {
+    this->PrintSymbolAttributes(
+      d->getMostRecentDecl(), d->getLanguageLinkage(),
+      !clang::isa<clang::CXXConstructorDecl>(d) &&
+        !clang::isa<clang::CXXDestructorDecl>(d));
+  }
+
   if (flags & FH_Static) {
     this->OS << " static=\"1\"";
   }
@@ -2318,9 +2492,25 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
         d->getType()->getAs<clang::FunctionProtoType>()) {
     if (this->Opts.CastXml) {
       this->PrintRefQualifierAttribute(fpt);
+      if (fpt->isVolatile()) {
+        this->OS << " volatile=\"1\"";
+      }
       if (!d->isImplicit() && hasNonThrowingNoexcept(d)) {
         this->OS << " noexcept=\"1\"";
       }
+    }
+    if (this->Opts.Interface) {
+      this->PrintCallingConventionAttribute(fpt);
+#if LLVM_VERSION_MAJOR >= 7
+      if ((d->isImplicit() || d->isDefaulted() ||
+           clang::isa<clang::CXXDestructorDecl>(d)) &&
+          !clang::isUnresolvedExceptionSpec(fpt->getExceptionSpecType()) &&
+          fpt->getExceptionSpecType() != clang::EST_Unparsed &&
+          !fpt->hasDependentExceptionSpec()) {
+        this->OS << " effective_noexcept=\""
+                 << (fpt->canThrow() == clang::CT_Cannot ? 1 : 0) << "\"";
+      }
+#endif
     }
     this->PrintThrowsAttribute(fpt, dn->Complete);
     if (!clang::isa<clang::CXXConstructorDecl>(d) &&
@@ -2408,6 +2598,9 @@ void ASTVisitor::OutputFunctionTypeHelper(clang::FunctionProtoType const* t,
           break;
       }
     }
+  }
+  if (this->Opts.Interface) {
+    this->PrintCallingConventionAttribute(t);
   }
   std::vector<std::string> attributes;
   this->GetFunctionTypeAttributes(t, attributes);
@@ -2669,7 +2862,11 @@ void ASTVisitor::OutputTemplateArguments(clang::FunctionDecl const* fn,
     clang::QualType t = param->getType();
     this->OS << indent << "<Argument type_spelling=\""
              << encodeXML(t.getAsString(this->PrintingPolicy)) << "\"";
-    if (!t->isDependentType()) {
+    bool canReferenceType = !t->isDependentType();
+#if LLVM_VERSION_MAJOR >= 19
+    canReferenceType |= clang::isa<clang::PackIndexingType>(t.getTypePtr());
+#endif
+    if (canReferenceType) {
       this->PrintTypeAttribute(t, false);
     } else if (auto const* ref = t->getAs<clang::TemplateTypeParmType>()) {
       this->OS << " parameter_depth=\"" << ref->getDepth()
@@ -2707,6 +2904,11 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
              << encodeXML(
                   t.getCanonicalType().getAsString(this->PrintingPolicy))
              << "\"";
+#if LLVM_VERSION_MAJOR >= 19
+    if (alias && clang::isa<clang::PackIndexingType>(t.getTypePtr())) {
+      this->PrintTypeAttribute(t, false);
+    }
+#endif
   }
   if (fn && fn->getTemplatedDecl()->isConstexpr()) {
     this->OS << " constexpr=\"1\"";
@@ -2853,6 +3055,166 @@ void ASTVisitor::OutputNamespaceDecl(clang::NamespaceDecl const* d,
   this->OS << "/>\n";
 }
 
+#if LLVM_VERSION_MAJOR >= 19
+void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
+{
+  auto* context = this->CI.getASTContext().getVTableContext();
+  if (auto* microsoft = clang::dyn_cast<clang::MicrosoftVTableContext>(context)) {
+    unsigned table = 0;
+    for (auto const& ptr : microsoft->getVFPtrOffsets(d)) {
+      auto const& layout = microsoft->getVFTableLayout(d, ptr->FullOffsetInMDC);
+      auto components = layout.vtable_components();
+      unsigned addressPoint = !components.empty() &&
+        components.front().getKind() == clang::VTableComponent::CK_RTTI;
+      this->OS << "    <VTable abi=\"microsoft\" index=\"" << table++
+               << "\" address_point=\"" << addressPoint << "\">\n";
+      this->OS << "      <AddressPoint offset=\""
+               << ptr->FullOffsetInMDC.getQuantity() << "\"";
+      if (DumpId id =
+            this->AddDeclDumpNode(ptr->IntroducingObject, false, true)) {
+        this->OS << " type=\"_" << id << "\"";
+      }
+      this->OS << "/>\n";
+      this->OutputVTableSlots(layout, 0, components.size(), addressPoint, true);
+      this->OS << "    </VTable>\n";
+    }
+    return;
+  }
+
+  auto* itanium = clang::cast<clang::ItaniumVTableContext>(context);
+  auto const& layout = itanium->getVTableLayout(d);
+
+  // Clang stores address points in a hash map. Sort before assigning XML IDs.
+  using Point = std::tuple<unsigned, int64_t, unsigned,
+                           clang::CXXRecordDecl const*>;
+  std::vector<Point> points;
+  for (auto const& entry : layout.getAddressPoints()) {
+    auto const* base = entry.first.getBase();
+    points.emplace_back(entry.second.VTableIndex,
+                        entry.first.getBaseOffset().getQuantity(),
+                        base->getLocation().getRawEncoding(), base);
+  }
+  std::sort(points.begin(), points.end(), [](Point const& a, Point const& b) {
+    return std::tie(std::get<0>(a), std::get<1>(a), std::get<2>(a)) <
+      std::tie(std::get<0>(b), std::get<1>(b), std::get<2>(b));
+  });
+
+  auto point = points.begin();
+  for (size_t table = 0; table < layout.getNumVTables(); ++table) {
+    unsigned addressPoint = layout.getAddressPointIndices()[table];
+    this->OS << "    <VTable abi=\"itanium\" index=\"" << table
+             << "\" address_point=\"" << addressPoint << "\">\n";
+    while (point != points.end() && std::get<0>(*point) == table) {
+      this->OS << "      <AddressPoint offset=\"" << std::get<1>(*point)
+               << "\"";
+      if (DumpId id = this->AddDeclDumpNode(std::get<3>(*point), false, true)) {
+        this->OS << " type=\"_" << id << "\"";
+      }
+      this->OS << "/>\n";
+      ++point;
+    }
+    this->OutputVTableSlots(layout, layout.getVTableOffset(table),
+                            layout.getVTableSize(table), addressPoint, false);
+    this->OS << "    </VTable>\n";
+  }
+}
+
+void ASTVisitor::OutputVTableSlots(clang::VTableLayout const& layout,
+                                   size_t start, size_t count,
+                                   unsigned addressPoint, bool microsoft)
+{
+  using Component = clang::VTableComponent;
+  auto thunks = layout.vtable_thunks();
+  auto thunk = std::lower_bound(
+    thunks.begin(), thunks.end(), start,
+    [](clang::VTableLayout::VTableThunkTy const& entry, size_t idx) {
+      return entry.first < idx;
+    });
+  for (size_t i = 0; i < count; ++i) {
+    size_t index = start + i;
+    auto const& component = layout.vtable_components()[index];
+    this->OS << "      <VTableSlot index=\""
+             << static_cast<int64_t>(i) - addressPoint << "\" kind=\"";
+    switch (component.getKind()) {
+      case Component::CK_VCallOffset:
+        this->OS << "vcall-offset\" value=\""
+                 << component.getVCallOffset().getQuantity() << "\"";
+        break;
+      case Component::CK_VBaseOffset:
+        this->OS << "vbase-offset\" value=\""
+                 << component.getVBaseOffset().getQuantity() << "\"";
+        break;
+      case Component::CK_OffsetToTop:
+        this->OS << "offset-to-top\" value=\""
+                 << component.getOffsetToTop().getQuantity() << "\"";
+        break;
+      case Component::CK_RTTI:
+        this->OS << "rtti\"";
+        if (this->CTX.getLangOpts().RTTI) {
+          if (DumpId id =
+                this->AddDeclDumpNode(component.getRTTIDecl(), false, true)) {
+            this->OS << " target=\"_" << id << "\"";
+          }
+        }
+        break;
+      case Component::CK_FunctionPointer:
+      case Component::CK_CompleteDtorPointer:
+      case Component::CK_DeletingDtorPointer:
+      case Component::CK_UnusedFunctionPointer: {
+        auto kind = component.getKind();
+        this->OS << (kind == Component::CK_FunctionPointer ? "function"
+                     : kind == Component::CK_CompleteDtorPointer
+                       ? "complete-destructor"
+                     : kind == Component::CK_DeletingDtorPointer
+                       ? "deleting-destructor"
+                       : "unused-function")
+                 << "\"";
+        auto const* method = kind == Component::CK_UnusedFunctionPointer
+          ? component.getUnusedFunctionDecl()
+          : component.getFunctionDecl();
+        if (DumpId id = this->AddDeclDumpNode(method, false)) {
+          this->OS << " target=\"_" << id << "\"";
+        }
+        break;
+      }
+    }
+    if (thunk != thunks.end() && thunk->first == index) {
+      auto const& adjustment = thunk++->second;
+      this->OS << " this_adjustment=\"" << adjustment.This.NonVirtual
+               << "\" return_adjustment=\"" << adjustment.Return.NonVirtual
+               << "\"";
+      if (microsoft) {
+        auto const& thisVirtual = adjustment.This.Virtual.Microsoft;
+        auto const& returnVirtual = adjustment.Return.Virtual.Microsoft;
+        if (!adjustment.This.Virtual.isEmpty()) {
+          this->OS << " this_vtordisp=\"" << thisVirtual.VtordispOffset
+                   << "\" this_vbptr=\"" << thisVirtual.VBPtrOffset
+                   << "\" this_vbtable_offset=\"" << thisVirtual.VBOffsetOffset
+                   << "\"";
+        }
+        if (!adjustment.Return.Virtual.isEmpty()) {
+          this->OS << " return_vbptr=\"" << returnVirtual.VBPtrOffset
+                   << "\" return_vbtable_index=\"" << returnVirtual.VBIndex
+                   << "\"";
+        }
+      } else {
+        if (!adjustment.This.Virtual.isEmpty()) {
+          this->OS << " this_vcall_offset=\""
+                   << adjustment.This.Virtual.Itanium.VCallOffsetOffset
+                   << "\"";
+        }
+        if (!adjustment.Return.Virtual.isEmpty()) {
+          this->OS << " return_vbase_offset=\""
+                   << adjustment.Return.Virtual.Itanium.VBaseOffsetOffset
+                   << "\"";
+        }
+      }
+    }
+    this->OS << "/>\n";
+  }
+}
+#endif
+
 void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
                                   DumpNode const* dn)
 {
@@ -2874,6 +3236,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
   }
   clang::CXXRecordDecl const* dx = clang::dyn_cast<clang::CXXRecordDecl>(d);
   bool doBases = false;
+#if LLVM_VERSION_MAJOR >= 19
+  bool const doVTables = this->Opts.Interface && dn->Complete && dx &&
+    dx->isCompleteDefinition() && dx->isDynamicClass() &&
+    !dx->isDependentContext() && !dx->isInvalidDecl();
+#endif
 
   this->OS << "  <" << tag;
   this->PrintIdAttribute(dn);
@@ -2935,6 +3302,9 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
           break;
       }
 #endif
+      if (this->Opts.Interface) {
+        this->OS << " aggregate=\"" << (dx->isAggregate() ? 1 : 0) << "\"";
+      }
     }
     if (dx && dx->isAbstract()) {
       this->OS << " abstract=\"1\"";
@@ -2965,7 +3335,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
   }
   this->PrintAttributesAttribute(d);
   this->PrintCommentAttribute(d, dn);
-  if (doBases) {
+  if (doBases
+#if LLVM_VERSION_MAJOR >= 19
+      || doVTables
+#endif
+  ) {
     this->OS << ">\n";
     clang::ASTRecordLayout const& layout = this->CTX.getASTRecordLayout(dx);
     for (clang::CXXRecordDecl::base_class_const_iterator i = dx->bases_begin(),
@@ -2995,6 +3369,11 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
                  << "\"/>\n";
       }
     }
+#if LLVM_VERSION_MAJOR >= 19
+    if (doVTables) {
+      this->OutputVTables(dx);
+    }
+#endif
     this->OS << "  </" << tag << ">\n";
   } else {
     this->OS << "/>\n";
@@ -3206,6 +3585,9 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
   this->PrintTypeAttribute(d->getType(), dn->Complete);
   if (!this->IsCastXMLTypedefType(d->getType())) {
     this->PrintInitAttribute(d->getInit());
+    if (this->Opts.CastXml) {
+      this->PrintInitializedBytes(d);
+    }
   }
   this->PrintContextAttribute(d);
   this->PrintLocationAttribute(d);
@@ -3229,6 +3611,10 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
 #endif
   }
 
+  if (this->Opts.Interface && !d->getDeclContext()->isDependentContext() &&
+      !d->getType()->isDependentType()) {
+    this->PrintSymbolAttributes(d->getMostRecentDecl(), d->getLanguageLinkage());
+  }
   bool const isTranslationUnit =
     clang::isa<clang::TranslationUnitDecl>(d->getDeclContext());
   if (!isTranslationUnit) {
@@ -3420,6 +3806,25 @@ void ASTVisitor::OutputAtomicType(clang::AtomicType const* t,
   this->OS << "/>\n";
 }
 
+#if LLVM_VERSION_MAJOR >= 19
+void ASTVisitor::OutputPackIndexingType(clang::PackIndexingType const* t,
+                                       DumpNode const* dn)
+{
+  if (!this->Opts.CastXml) {
+    this->OutputUnimplementedType(t, dn);
+    return;
+  }
+  this->OS << "  <PackIndexingType";
+  this->PrintIdAttribute(dn);
+  if (t->hasSelectedType()) {
+    this->PrintTypeAttribute(t->getSelectedType(), dn->Complete);
+  } else {
+    this->OS << " dependent=\"1\"";
+  }
+  this->OS << "/>\n";
+}
+#endif
+
 void ASTVisitor::OutputAutoType(clang::AutoType const* t, DumpNode const* dn)
 {
   if (this->Opts.GccXml) {
@@ -3517,6 +3922,23 @@ void ASTVisitor::OutputRValueReferenceType(clang::RValueReferenceType const* t,
   this->OS << "/>\n";
 }
 
+bool ASTVisitor::CanMeasureMemberPointer(
+  clang::MemberPointerType const* t, clang::Type const* classType) const
+{
+  auto const* record = classType->getAsCXXRecordDecl();
+  if (!record || t->isDependentType() || classType->isIncompleteType() ||
+      record->isInvalidDecl()) {
+    return false;
+  }
+  if (this->CTX.getTargetInfo().getCXXABI().isMicrosoft()) {
+    // A typedef alone need not lock in the Microsoft inheritance model.
+    // Use Sema's completeness check before asking Clang for the type layout.
+    return this->CI.getSema().isCompleteType(record->getLocation(),
+                                             clang::QualType(t, 0));
+  }
+  return true;
+}
+
 void ASTVisitor::OutputMemberPointerType(clang::MemberPointerType const* t,
                                          DumpNode const* dn)
 {
@@ -3528,12 +3950,15 @@ void ASTVisitor::OutputMemberPointerType(clang::MemberPointerType const* t,
 #endif
     ;
   if (t->isMemberDataPointerType()) {
-    this->OutputOffsetType(t->getPointeeType(), c, dn);
+    this->OutputOffsetType(t->getPointeeType(), c, dn, t);
   } else {
     this->OS << "  <PointerType";
     this->PrintIdAttribute(dn);
     DumpId id = this->AddTypeDumpNode(DumpType(t->getPointeeType(), c), false);
     this->OS << " type=\"_" << id << "\"";
+    if (this->Opts.Interface && this->CanMeasureMemberPointer(t, c)) {
+      this->PrintABIAttributes(this->CTX.getTypeInfo(t));
+    }
     this->OS << "/>\n";
   }
 }
@@ -3545,12 +3970,16 @@ void ASTVisitor::OutputMethodType(clang::FunctionProtoType const* t,
 }
 
 void ASTVisitor::OutputOffsetType(clang::QualType t, clang::Type const* c,
-                                  DumpNode const* dn)
+                                  DumpNode const* dn,
+                                  clang::MemberPointerType const* pointer)
 {
   this->OS << "  <OffsetType";
   this->PrintIdAttribute(dn);
   this->PrintBaseTypeAttribute(c, dn->Complete);
   this->PrintTypeAttribute(t, dn->Complete);
+  if (this->Opts.Interface && this->CanMeasureMemberPointer(pointer, c)) {
+    this->PrintABIAttributes(this->CTX.getTypeInfo(pointer));
+  }
   this->OS << "/>\n";
 }
 

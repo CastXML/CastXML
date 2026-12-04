@@ -363,6 +363,8 @@ castxml_test_cmd(templates-version-suffix --castxml-output=1 --castxml-templates
 castxml_test_cmd(templates-twice --castxml-output=1 --castxml-templates=1 --castxml-templates=1)
 unset(castxml_test_cmd_expect)
 castxml_test_cmd(templates-gccxml --castxml-gccxml --castxml-templates=1)
+castxml_test_cmd(interface-invalid --castxml-output=1 --castxml-interface=2)
+castxml_test_cmd(interface-requires-native --castxml-gccxml --castxml-interface=1)
 
 castxml_test_cmd(gccxml-and-c99 --castxml-gccxml -std=c99 ${empty_c})
 castxml_test_cmd(castxml-and-c99 --castxml-output=1 -std=c99 ${empty_c})
@@ -752,6 +754,33 @@ if("${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}" VERSION_GREATER_EQUAL 3.9)
   castxml_test_output_cxx17(Variable-inline)
   unset(castxml_test_output_custom_start)
 endif()
+
+if(LLVM_VERSION_MAJOR GREATER_EQUAL 7)
+  set(castxml_test_output_extra_arguments --castxml-interface=1)
+  castxml_test_output_common(castxml1 cxx c++11 Interface-destructor-noexcept)
+  unset(castxml_test_output_extra_arguments)
+endif()
+
+if(LLVM_VERSION_MAJOR GREATER_EQUAL 19 AND
+    ";${LLVM_TARGETS_TO_BUILD};" MATCHES ";X86;")
+  set(castxml_test_output_custom_input Interface)
+  set(castxml_test_output_extra_arguments --castxml-interface=1
+    -target x86_64-unknown-linux-gnu)
+  castxml_test_output_common(castxml1 cxx c++20 Interface-linux)
+  set(castxml_test_output_extra_arguments --castxml-interface=1
+    -target x86_64-pc-windows-msvc)
+  castxml_test_output_common(castxml1 cxx c++20 Interface-windows)
+
+  set(castxml_test_output_custom_input Interface-vtable)
+  set(castxml_test_output_extra_arguments --castxml-interface=1
+    -target x86_64-unknown-linux-gnu)
+  castxml_test_output_common(castxml1 cxx c++20 Interface-vtable-linux)
+  set(castxml_test_output_extra_arguments --castxml-interface=1
+    -target x86_64-pc-windows-msvc)
+  castxml_test_output_common(castxml1 cxx c++20 Interface-vtable-windows)
+  unset(castxml_test_output_extra_arguments)
+  unset(castxml_test_output_custom_input)
+endif()
 castxml_test_output(Variable-annotate)
 castxml_test_output(Variable-deprecated)
 castxml_test_output(Variable-extern-C)
@@ -894,4 +923,19 @@ if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 11)
   castxml_test_output_common(castxml1 cxx c++20 Template-partial-off)
   unset(castxml_test_output_custom_input)
   unset(castxml_test_output_custom_start)
+endif()
+
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 19)
+  set(castxml_test_output_extra_arguments -Wno-c23-extensions)
+  castxml_test_output_common(castxml1 cxx c++2c Variable-initialized-bytes)
+  set(castxml_test_output_extra_arguments --castxml-templates=1)
+  castxml_test_output_common(castxml1 cxx c++2c PackIndexingType)
+  set(castxml_test_output_custom_start --castxml-start first,second)
+  castxml_test_output_common(castxml1 cxx c++2c PackIndexingType-callable)
+  unset(castxml_test_output_custom_start)
+  unset(castxml_test_output_extra_arguments)
+endif()
+
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 5)
+  castxml_test_output_common(castxml1 cxx c++17 Method-volatile-ref-noexcept)
 endif()
