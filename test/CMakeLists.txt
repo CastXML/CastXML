@@ -755,6 +755,12 @@ if("${LLVM_VERSION_MAJOR}.${LLVM_VERSION_MINOR}" VERSION_GREATER_EQUAL 3.9)
   unset(castxml_test_output_custom_start)
 endif()
 
+if(LLVM_VERSION_MAJOR GREATER_EQUAL 7)
+  set(castxml_test_output_extra_arguments --castxml-interface=1)
+  castxml_test_output_common(castxml1 cxx c++11 Interface-destructor-noexcept)
+  unset(castxml_test_output_extra_arguments)
+endif()
+
 if(LLVM_VERSION_MAJOR GREATER_EQUAL 19 AND
     ";${LLVM_TARGETS_TO_BUILD};" MATCHES ";X86;")
   set(castxml_test_output_custom_input Interface)
