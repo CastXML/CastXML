@@ -154,6 +154,10 @@ macro(castxml_test_output_cxx17 test)
   castxml_test_output_common(castxml1 cxx c++17 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx17 test)
+  castxml_test_output_common(castxml1 cxx c++17 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx17 test)
   castxml_test_output_common(gccxml cxx gnu++17 ${test})
   castxml_test_output_common(castxml1 cxx gnu++17 ${test})
@@ -763,7 +767,7 @@ endif()
 
 if(LLVM_VERSION_MAJOR GREATER_EQUAL 5)
   set(castxml_test_output_extra_arguments --castxml-interface=1)
-  castxml_test_output_common(castxml1 cxx c++17 Interface-adjusted-parameter)
+  castxml_test_output_castxml1_cxx17(Interface-adjusted-parameter)
   unset(castxml_test_output_extra_arguments)
 endif()
 
