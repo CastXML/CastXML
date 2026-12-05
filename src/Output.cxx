@@ -558,6 +558,7 @@ class ASTVisitor : public ASTVisitorBase
       the given (possibly cv-qualified) type.  Also queues
       the given type for later output.  */
   void PrintTypeAttribute(clang::QualType t, bool complete);
+  void PrintAdjustedParameterType(clang::QualType t, bool complete);
 
   /** Print a returns="..." attribute with the XML IDREF for
       the given (possibly cv-qualified) type.  Also queue
@@ -1939,6 +1940,19 @@ void ASTVisitor::PrintTypeAttribute(clang::QualType t, bool complete)
   this->OS << "\"";
 }
 
+void ASTVisitor::PrintAdjustedParameterType(clang::QualType t, bool complete)
+{
+  if (!this->Opts.Interface || t->isDependentType()) {
+    return;
+  }
+  clang::QualType adjusted = this->CTX.getSignatureParameterType(t);
+  if (adjusted != t) {
+    this->OS << " adjusted_type=\"";
+    this->PrintTypeIdRef(adjusted, complete);
+    this->OS << "\"";
+  }
+}
+
 void ASTVisitor::PrintReturnsAttribute(clang::QualType t, bool complete)
 {
   this->OS << " returns=\"";
@@ -2631,6 +2645,7 @@ void ASTVisitor::OutputFunctionTypeHelper(clang::FunctionProtoType const* t,
          i != e; ++i) {
       this->OS << "    <Argument";
       this->PrintTypeAttribute(*i, dn->Complete);
+      this->PrintAdjustedParameterType(*i, dn->Complete);
       this->OS << "/>\n";
     }
     if (t->isVariadic()) {
@@ -2657,6 +2672,7 @@ void ASTVisitor::OutputFunctionArgument(clang::ParmVarDecl const* a,
     this->PrintTypeIdRef(a->getOriginalType(), complete);
     this->OS << "\"";
   }
+  this->PrintAdjustedParameterType(a->getType(), complete);
 
   this->PrintLocationAttribute(a);
   if (def) {
