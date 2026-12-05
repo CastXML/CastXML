@@ -1,0 +1,32 @@
+  <Typedef id="_4" name="Plain" type="_9"[^>]+/>
+  <Typedef id="_5" name="Written" type="_10"[^>]+/>
+  <Typedef id="_6" name="Changed" type="_11"[^>]+/>
+  <Typedef id="_7" name="Callback" type="_12"[^>]+/>
+  <Function id="_8" name="consume"[^>]+>
+    <Argument name="pointer" type="_14c" adjusted_type="_14" location="[^"]+"[^>]+/>
+    <Argument name="reference" type="_15" location="[^"]+"[^>]+/>
+  </Function>
+  <PointerType id="_9" type="_16"/>
+  <PointerType id="_10" type="_17"/>
+  <PointerType id="_11" type="_18"/>
+  <PointerType id="_12" type="_19"[^>]+/>
+([^
+]*
+)*  <ReferenceType id="_15" type="_14c"[^>]+/>
+([^
+]*
+)*  <MethodType id="_16" basetype="_3" returns="_20" const="1" ref_qualifier="lvalue" noexcept="1"[^>]+>
+    <Argument type="_14"/>
+    <Argument type="_21"/>
+  </MethodType>
+  <MethodType id="_17" basetype="_3" returns="_20" const="1" ref_qualifier="lvalue" noexcept="1"[^>]+>
+    <Argument type="_14c" adjusted_type="_14"/>
+    <Argument type="_21c" adjusted_type="_21"/>
+  </MethodType>
+  <MethodType id="_18" basetype="_3" returns="_20" const="1" ref_qualifier="lvalue" noexcept="1"[^>]+>
+    <Argument type="_21"/>
+    <Argument type="_21"/>
+  </MethodType>
+  <FunctionType id="_19" returns="_13"[^>]+>
+    <Argument type="_14c" adjusted_type="_14"/>
+  </FunctionType>
