@@ -94,8 +94,16 @@ macro(castxml_test_output_c89 test)
   castxml_test_output_common(castxml1 c c89 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_c89 test)
+  castxml_test_output_common(castxml1 c c89 ${test})
+endmacro()
+
 macro(castxml_test_output_c99 test)
   castxml_test_output_common(gccxml c c99 ${test})
+  castxml_test_output_common(castxml1 c c99 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_c99 test)
   castxml_test_output_common(castxml1 c c99 ${test})
 endmacro()
 
@@ -134,6 +142,10 @@ macro(castxml_test_output_cxx11 test)
   castxml_test_output_common(castxml1 cxx c++11 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx11 test)
+  castxml_test_output_common(castxml1 cxx c++11 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx11 test)
   castxml_test_output_common(gccxml cxx gnu++11 ${test})
   castxml_test_output_common(castxml1 cxx gnu++11 ${test})
@@ -141,6 +153,10 @@ endmacro()
 
 macro(castxml_test_output_cxx14 test)
   castxml_test_output_common(gccxml cxx c++14 ${test})
+  castxml_test_output_common(castxml1 cxx c++14 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_cxx14 test)
   castxml_test_output_common(castxml1 cxx c++14 ${test})
 endmacro()
 
@@ -164,6 +180,10 @@ macro(castxml_test_output_cxx20 test)
   castxml_test_output_common(castxml1 cxx c++20 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx20 test)
+  castxml_test_output_common(castxml1 cxx c++20 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx20 test)
   castxml_test_output_common(gccxml cxx gnu++20 ${test})
   castxml_test_output_common(castxml1 cxx gnu++20 ${test})
@@ -171,6 +191,10 @@ endmacro()
 
 macro(castxml_test_output_cxx23 test)
   castxml_test_output_common(gccxml cxx c++23 ${test})
+  castxml_test_output_common(castxml1 cxx c++23 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_cxx23 test)
   castxml_test_output_common(castxml1 cxx c++23 ${test})
 endmacro()
 
@@ -949,4 +973,43 @@ endif()
 
 if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 5)
   castxml_test_output_common(castxml1 cxx c++17 Method-volatile-ref-noexcept)
+endif()
+
+castxml_test_cmd(source-contracts-invalid --castxml-output=1 --castxml-source-contracts=2)
+castxml_test_cmd(source-contracts-requires-native --castxml-gccxml --castxml-source-contracts=1)
+
+set(castxml_test_output_extra_arguments --castxml-source-contracts=1)
+castxml_test_output_castxml1_c89(Interface-macros)
+castxml_test_output_castxml1_c99(Interface-macros)
+castxml_test_output_castxml1_cxx11(Interface-constexpr-scalar)
+set(castxml_test_output_extra_arguments --castxml-source-contracts=1 --castxml-templates=1 --castxml-interface=1)
+castxml_test_output_castxml1_cxx14(Interface-variable-template)
+set(castxml_test_output_extra_arguments --castxml-source-contracts=1 --castxml-templates=1)
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 11)
+  castxml_test_output_castxml1_cxx20(Interface-template-contract)
+endif()
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 16)
+  set(castxml_test_output_extra_arguments --castxml-source-contracts=1)
+  set(castxml_test_output_custom_start "")
+  castxml_test_output_castxml1_cxx20(Interface-module)
+  unset(castxml_test_output_custom_start)
+endif()
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 18)
+  set(castxml_test_output_extra_arguments --castxml-source-contracts=1)
+  castxml_test_output_castxml1_cxx23(Interface-explicit-object)
+  list(APPEND castxml_test_output_extra_arguments --castxml-templates=1)
+  castxml_test_output_castxml1_cxx23(Interface-lambda)
+endif()
+unset(castxml_test_output_extra_arguments)
+
+if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 19)
+  find_program(castxml_test_module_compiler NAMES clang++ clang++-${LLVM_VERSION_MAJOR}
+    HINTS "${LLVM_TOOLS_BINARY_DIR}" NO_DEFAULT_PATH)
+  if(castxml_test_module_compiler)
+    add_test(NAME castxml1.c++20.Interface-module-imports
+      COMMAND "${CMAKE_COMMAND}" "-Dcastxml=$<TARGET_FILE:castxml>"
+        "-Dcompiler=${castxml_test_module_compiler}"
+        "-Dwork=${CMAKE_CURRENT_BINARY_DIR}/Interface-module-imports"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/interface-module-imports.cmake")
+  endif()
 endif()

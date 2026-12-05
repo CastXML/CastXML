@@ -1,0 +1,10 @@
+  <Variable[^>]* name="width"[^>]* initialized_value="-32" initialized_value_kind="integer"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="enabled"[^>]* initialized_value="1" initialized_value_kind="bool"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="code"[^>]* initialized_value="18446744073709551615" initialized_value_kind="enum"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="changing" type="_[0-9]+" init="3" context="_[0-9]+"[^>]*>

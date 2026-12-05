@@ -1,0 +1,12 @@
+  <Macro name="ACTIVE_LIMIT" kind="object" file="f[0-9]+" line="1">
+    <Token spelling="32"/>
+  </Macro>
+  <Macro name="CALL" kind="function" file="f[0-9]+" line="2">
+    <Parameter name="X"/>
+    <Token spelling="X"/>
+    <Token spelling="\+"/>
+    <Token spelling="ACTIVE_LIMIT"/>
+  </Macro>
+  <Macro name="EMPTY" kind="function" file="f[0-9]+" line="3">
+  </Macro>
+  <File
