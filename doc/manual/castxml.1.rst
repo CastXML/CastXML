@@ -146,9 +146,19 @@ Remaining options are given to the internal Clang compiler.
     operator, including the call operator template when template output is enabled.
   * Evaluated ``constexpr`` integer, boolean and enum variables include
     ``initialized_value`` in decimal and its ``initialized_value_kind``.
-    With template output enabled, variable templates retain their initializer,
-    concrete specializations link to the primary template and any selected
-    partial specialization, and argument nodes occur in parameter order.
+    Evaluated floating-point constants report ``initialized_float_bits`` as
+    fixed-width hexadecimal, most significant digit first, without target
+    byte order or padding. ``initialized_float_format`` identifies
+    ``ieee-binary16``, ``ieee-binary32``, ``ieee-binary64``,
+    ``ieee-binary128`` or ``x87-extended``. These fields preserve signed
+    zero. Other formats and unevaluated values omit both fields.
+    Evaluated ``constexpr`` arrays of 8-bit plain ``char`` up to 1024 elements
+    report ``initialized_bytes`` in element order, including embedded NULs
+    and zero fill.
+    With template output enabled, variable templates retain their initializer
+    and any supported evaluated value. Concrete specializations link to the
+    primary template and any selected partial specialization. Argument nodes
+    occur in parameter order.
   * With Clang 16 or later, ``ModuleMember`` nodes link named C++20 module
     declarations to their owning module. The ``exported="1"`` attribute marks
     declarations in an export context, including those in export blocks.
