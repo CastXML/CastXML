@@ -94,8 +94,16 @@ macro(castxml_test_output_c89 test)
   castxml_test_output_common(castxml1 c c89 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_c89 test)
+  castxml_test_output_common(castxml1 c c89 ${test})
+endmacro()
+
 macro(castxml_test_output_c99 test)
   castxml_test_output_common(gccxml c c99 ${test})
+  castxml_test_output_common(castxml1 c c99 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_c99 test)
   castxml_test_output_common(castxml1 c c99 ${test})
 endmacro()
 
@@ -134,6 +142,10 @@ macro(castxml_test_output_cxx11 test)
   castxml_test_output_common(castxml1 cxx c++11 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx11 test)
+  castxml_test_output_common(castxml1 cxx c++11 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx11 test)
   castxml_test_output_common(gccxml cxx gnu++11 ${test})
   castxml_test_output_common(castxml1 cxx gnu++11 ${test})
@@ -141,6 +153,10 @@ endmacro()
 
 macro(castxml_test_output_cxx14 test)
   castxml_test_output_common(gccxml cxx c++14 ${test})
+  castxml_test_output_common(castxml1 cxx c++14 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_cxx14 test)
   castxml_test_output_common(castxml1 cxx c++14 ${test})
 endmacro()
 
@@ -154,6 +170,10 @@ macro(castxml_test_output_cxx17 test)
   castxml_test_output_common(castxml1 cxx c++17 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx17 test)
+  castxml_test_output_common(castxml1 cxx c++17 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx17 test)
   castxml_test_output_common(gccxml cxx gnu++17 ${test})
   castxml_test_output_common(castxml1 cxx gnu++17 ${test})
@@ -164,6 +184,10 @@ macro(castxml_test_output_cxx20 test)
   castxml_test_output_common(castxml1 cxx c++20 ${test})
 endmacro()
 
+macro(castxml_test_output_castxml1_cxx20 test)
+  castxml_test_output_common(castxml1 cxx c++20 ${test})
+endmacro()
+
 macro(castxml_test_output_gnuxx20 test)
   castxml_test_output_common(gccxml cxx gnu++20 ${test})
   castxml_test_output_common(castxml1 cxx gnu++20 ${test})
@@ -171,6 +195,10 @@ endmacro()
 
 macro(castxml_test_output_cxx23 test)
   castxml_test_output_common(gccxml cxx c++23 ${test})
+  castxml_test_output_common(castxml1 cxx c++23 ${test})
+endmacro()
+
+macro(castxml_test_output_castxml1_cxx23 test)
   castxml_test_output_common(castxml1 cxx c++23 ${test})
 endmacro()
 
