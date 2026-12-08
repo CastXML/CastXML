@@ -998,3 +998,12 @@ endif()
 if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 5)
   castxml_test_output_castxml1_cxx17(Method-volatile-ref-noexcept)
 endif()
+
+castxml_test_cmd(header-graph-invalid --castxml-output=1 --castxml-header-graph=2)
+castxml_test_cmd(header-graph-requires-native --castxml-gccxml --castxml-header-graph=1)
+
+set(castxml_test_output_extra_arguments --castxml-header-graph=1)
+castxml_test_output_castxml1_c89(HeaderGraph)
+set(castxml_test_output_extra_arguments --castxml-header-graph=1 --castxml-templates=1 -fno-delayed-template-parsing)
+castxml_test_output_castxml1_cxx14(HeaderGraph)
+unset(castxml_test_output_extra_arguments)

@@ -490,6 +490,11 @@ class ASTVisitor : public ASTVisitorBase
   void ProcessQueue();
   void ProcessCommentQueue();
   void ProcessFileQueue();
+  void OutputFunctionBody(clang::Decl const* d, DumpNode const* dn);
+  void OutputCallbackBinding(clang::ValueDecl const* slot,
+                             clang::Expr const* initializer, char const* indent);
+  void OutputGraphCall(clang::CallExpr const* call);
+  void OutputEnteredIncludes();
 
   /** Output start tags on top of xml file. */
   void OutputStartXMLTags();
@@ -1556,10 +1561,231 @@ void ASTVisitor::ProcessQueue()
         break;
       case QueueEntry::KindDecl:
         this->OutputDecl(qe.Decl, qe.DN);
+        if (this->Opts.HeaderGraph && qe.DN->Complete) {
+          this->OutputFunctionBody(qe.Decl, qe.DN);
+          if (auto const* var = clang::dyn_cast<clang::VarDecl>(qe.Decl)) {
+            auto const* initialized = var->getAnyInitializer();
+            this->OutputCallbackBinding(var, initialized, "  ");
+          } else if (auto const* field = clang::dyn_cast<clang::FieldDecl>(qe.Decl)) {
+            this->OutputCallbackBinding(field, field->getInClassInitializer(),
+                                        "  ");
+          }
+        }
         break;
       case QueueEntry::KindType:
         this->OutputType(qe.Type, qe.DN);
         break;
+    }
+  }
+}
+
+static clang::ValueDecl const* referencedValue(clang::Expr const* expression)
+{
+  if (auto const* ref = clang::dyn_cast<clang::DeclRefExpr>(expression)) {
+    return ref->getDecl();
+  }
+  if (auto const* member = clang::dyn_cast<clang::MemberExpr>(expression)) {
+    return member->getMemberDecl();
+  }
+  return nullptr;
+}
+
+static bool hasGraphDeclaration(clang::ValueDecl const* value)
+{
+  if (auto const* var = clang::dyn_cast_or_null<clang::VarDecl>(value)) {
+    return !var->isLocalVarDeclOrParm();
+  }
+  return value && clang::isa<clang::FunctionDecl, clang::FieldDecl,
+                             clang::EnumConstantDecl>(value);
+}
+
+static clang::FunctionDecl const* callbackFunction(clang::Expr const* expression)
+{
+  if (!expression) {
+    return nullptr;
+  }
+  expression = expression->IgnoreParenImpCasts();
+  if (auto const* unary = clang::dyn_cast<clang::UnaryOperator>(expression)) {
+    if (unary->getOpcode() == clang::UO_AddrOf) {
+      expression = unary->getSubExpr()->IgnoreParenImpCasts();
+    }
+  }
+  return clang::dyn_cast_or_null<clang::FunctionDecl>(referencedValue(expression));
+}
+
+void ASTVisitor::OutputCallbackBinding(clang::ValueDecl const* slot,
+                                       clang::Expr const* initializer,
+                                       char const* indent)
+{
+  if (!hasGraphDeclaration(slot) || !slot->getType()->isFunctionPointerType()) {
+    return;
+  }
+  if (auto const* function = callbackFunction(initializer)) {
+    auto source = this->AddDeclDumpNode(function, false);
+    auto target = this->AddDeclDumpNode(slot, false);
+    if (source && target) {
+      this->OS << indent << "<CallbackBinding function=\"_" << source
+               << "\" slot=\"_" << target << "\"/>\n";
+    }
+  }
+}
+
+void ASTVisitor::OutputGraphCall(clang::CallExpr const* call)
+{
+  auto const* callee = call->getCallee()->IgnoreParenImpCasts();
+  auto const* target = call->getDirectCallee();
+  auto const* referenced = target ? target : referencedValue(callee);
+  auto const* method = clang::dyn_cast_or_null<clang::CXXMethodDecl>(target);
+  auto const* member = clang::dyn_cast<clang::MemberExpr>(callee);
+  char const* kind = "direct";
+  if (call->isTypeDependent() || callee->isTypeDependent()) {
+    kind = "dependent";
+  } else if (!target) {
+    kind = "indirect";
+  } else if (method && method->isVirtual() &&
+             (!member || !member->hasQualifier())) {
+    kind = "virtual";
+  }
+  this->OS << "    <Call kind=\"" << kind << "\"";
+  if (hasGraphDeclaration(referenced)) {
+    if (DumpId id = this->AddDeclDumpNode(referenced, false)) {
+      this->OS << " target=\"_" << id << "\"";
+    }
+  } else if (auto const* parameter =
+               clang::dyn_cast_or_null<clang::ParmVarDecl>(referenced)) {
+    this->OS << " parameter=\"" << parameter->getFunctionScopeIndex() << "\"";
+  }
+  bool hasCallbacks = false;
+  if (target && !method) {
+    auto count = std::min(call->getNumArgs(), target->getNumParams());
+    for (unsigned i = 0; i < count; ++i) {
+      if (target->getParamDecl(i)->getType()->isFunctionPointerType()) {
+        if (auto const* function = callbackFunction(call->getArg(i))) {
+          if (DumpId id = this->AddDeclDumpNode(function, false)) {
+            if (!hasCallbacks) {
+              this->OS << ">\n";
+              hasCallbacks = true;
+            }
+            this->OS << "      <CallbackArgument index=\"" << i
+                     << "\" function=\"_" << id << "\"/>\n";
+          }
+        }
+      }
+    }
+  }
+  this->OS << (hasCallbacks ? "    </Call>\n" : "/>\n");
+}
+
+void ASTVisitor::OutputFunctionBody(clang::Decl const* d, DumpNode const* dn)
+{
+  auto const* function = clang::dyn_cast<clang::FunctionDecl>(d);
+  if (auto const* pattern = clang::dyn_cast<clang::FunctionTemplateDecl>(d)) {
+    if (this->Opts.Templates) {
+      function = pattern->getTemplatedDecl();
+    }
+  }
+  clang::FunctionDecl const* definition = nullptr;
+  auto const* body = function ? function->getBody(definition) : nullptr;
+  auto const& sources = this->CI.getSourceManager();
+  if (!body || !definition || definition->isImplicit() ||
+      definition->isDefaulted() ||
+      sources.isInSystemHeader(sources.getExpansionLoc(definition->getLocation()))) {
+    return;
+  }
+
+  std::vector<clang::Stmt const*> pending{ body };
+  if (auto const* ctor = clang::dyn_cast<clang::CXXConstructorDecl>(definition)) {
+    for (auto const* init : ctor->inits()) {
+      if (init->isWritten()) {
+        pending.push_back(init->getInit());
+      }
+    }
+  }
+  std::set<DumpId> references;
+  std::set<void const*> localTypes;
+  this->OS << "  <FunctionBody function=\"_" << dn->Index << "\"";
+  this->PrintLocationAttribute(definition);
+  this->OS << ">\n";
+  while (!pending.empty()) {
+    auto const* statement = pending.back();
+    pending.pop_back();
+    if (!statement) {
+      continue;
+    }
+    if (auto const* call = clang::dyn_cast<clang::CallExpr>(statement)) {
+      this->OutputGraphCall(call);
+    } else if (auto const* construct =
+                 clang::dyn_cast<clang::CXXConstructExpr>(statement)) {
+      if (DumpId id = this->AddDeclDumpNode(construct->getConstructor(), false)) {
+        this->OS << "    <Call kind=\"constructor\" target=\"_" << id
+                 << "\"/>\n";
+      }
+    } else if (auto const* declarations =
+                 clang::dyn_cast<clang::DeclStmt>(statement)) {
+      for (auto const* decl : declarations->decls()) {
+        if (auto const* var = clang::dyn_cast<clang::VarDecl>(decl)) {
+          auto type = var->getType();
+          if (!type->isDependentType() &&
+              localTypes.insert(type.getAsOpaquePtr()).second) {
+            if (DumpId id = this->AddTypeDumpNode(type, false)) {
+              this->OS << "    <TypeUse type=\"_" << id << "\"/>\n";
+            }
+          }
+        }
+      }
+    } else if (auto const* operation =
+                 clang::dyn_cast<clang::BinaryOperator>(statement)) {
+      if (operation->getOpcode() == clang::BO_Assign) {
+        this->OutputCallbackBinding(
+          referencedValue(operation->getLHS()->IgnoreParenImpCasts()),
+          operation->getRHS(), "    ");
+      }
+    }
+    if (auto const* expression = clang::dyn_cast<clang::Expr>(statement)) {
+      auto const* value = referencedValue(expression);
+      if (hasGraphDeclaration(value)) {
+        auto id = this->AddDeclDumpNode(value, false);
+        if (id && id.Id != dn->Index.Id && references.insert(id).second) {
+          this->OS << "    <Reference target=\"_" << id << "\"/>\n";
+        }
+      }
+    }
+
+    if (auto const* lambda = clang::dyn_cast<clang::LambdaExpr>(statement)) {
+      // Capture initializers belong to the enclosing body, the lambda body
+      // belongs to its own call operator.
+      pending.insert(pending.end(), lambda->capture_init_begin(),
+                     lambda->capture_init_end());
+    } else {
+      auto children = statement->children();
+      auto first = pending.size();
+      pending.insert(pending.end(), children.begin(), children.end());
+      std::reverse(pending.begin() + first, pending.end());
+    }
+  }
+  this->OS << "  </FunctionBody>\n";
+}
+
+void ASTVisitor::OutputEnteredIncludes()
+{
+  auto const& sources = this->CI.getSourceManager();
+  std::set<std::pair<unsigned int, unsigned int>> seen;
+  for (unsigned int i = 0; i < sources.local_sloc_entry_size(); ++i) {
+    auto const& entry = sources.getLocalSLocEntry(i);
+    if (!entry.isFile() || entry.getFile().getIncludeLoc().isInvalid()) {
+      continue;
+    }
+    auto from = this->getFileEntryRefForID(
+      sources.getFileID(entry.getFile().getIncludeLoc()));
+    auto to = this->getFileEntryRefForID(sources.getFileID(
+      clang::SourceLocation::getFromRawEncoding(entry.getOffset())));
+    if (from && to) {
+      auto source = this->AddDumpFile(*from);
+      auto target = this->AddDumpFile(*to);
+      if (seen.emplace(source, target).second) {
+        this->OS << "  <Include source=\"f" << source << "\" target=\"f"
+                 << target << "\"/>\n";
+      }
     }
   }
 }
@@ -4044,11 +4270,12 @@ void ASTVisitor::OutputStartXMLTags()
   /* clang-format on */
   if (this->Opts.CastXml) {
     // Start dump with castxml-compatible format.
-    /* clang-format off */
-    this->OS <<
-      "<CastXML format=\"" << Opts.CastXmlEpicFormatVersion << ".5.0\">\n"
-      ;
-    /* clang-format on */
+    this->OS << "<CastXML format=\"" << this->Opts.CastXmlEpicFormatVersion
+             << ".5.0\"";
+    if (this->Opts.HeaderGraph) {
+      this->OS << " header_graph=\"1\"";
+    }
+    this->OS << ">\n";
   } else if (this->Opts.GccXml) {
     // Start dump with gccxml-compatible format (legacy).
     /* clang-format off */
@@ -4135,6 +4362,10 @@ void ASTVisitor::HandleTranslationUnit(clang::TranslationUnitDecl const* tu)
 
   // Dump the comment queue.
   this->ProcessCommentQueue();
+
+  if (this->Opts.HeaderGraph) {
+    this->OutputEnteredIncludes();
+  }
 
   // Dump the filename queue.
   this->ProcessFileQueue();

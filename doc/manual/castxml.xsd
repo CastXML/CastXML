@@ -366,6 +366,11 @@
     <xs:attributeGroup ref="location" />
   </xs:complexType>
 
+  <xs:complexType name="CallbackBinding">
+    <xs:attribute name="function" type="xs:IDREF" use="required" />
+    <xs:attribute name="slot" type="xs:IDREF" use="required" />
+  </xs:complexType>
+
   <xs:complexType name="Items">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
 
@@ -391,6 +396,57 @@
       <xs:element name="TypeAliasTemplate" type="Template" />
       <xs:element name="VarTemplate" type="Template" />
       <xs:element name="Concept" type="Template" />
+      <xs:element name="Include">
+        <xs:complexType>
+          <xs:attribute name="source" type="xs:IDREF" use="required" />
+          <xs:attribute name="target" type="xs:IDREF" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="FunctionBody">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="Call">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="CallbackArgument" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                      <xs:attribute name="index" type="xs:nonNegativeInteger" use="required" />
+                      <xs:attribute name="function" type="xs:IDREF" use="required" />
+                    </xs:complexType>
+                  </xs:element>
+                </xs:sequence>
+                <xs:attribute name="target" type="xs:IDREF" />
+                <xs:attribute name="parameter" type="xs:nonNegativeInteger" />
+                <xs:attribute name="kind" use="required">
+                  <xs:simpleType>
+                    <xs:restriction base="xs:token">
+                      <xs:enumeration value="direct" />
+                      <xs:enumeration value="virtual" />
+                      <xs:enumeration value="constructor" />
+                      <xs:enumeration value="indirect" />
+                      <xs:enumeration value="dependent" />
+                    </xs:restriction>
+                  </xs:simpleType>
+                </xs:attribute>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="CallbackBinding" type="CallbackBinding" />
+            <xs:element name="Reference">
+              <xs:complexType>
+                <xs:attribute name="target" type="xs:IDREF" use="required" />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="TypeUse">
+              <xs:complexType>
+                <xs:attribute name="type" type="xs:IDREF" use="required" />
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+          <xs:attribute name="function" type="xs:IDREF" use="required" />
+          <xs:attributeGroup ref="location" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CallbackBinding" type="CallbackBinding" />
       <xs:element name="File">
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />
@@ -699,6 +755,7 @@
     <xs:complexType>
       <xs:complexContent>
         <xs:extension base="Items">
+          <xs:attribute name="header_graph" type="xs:int" fixed="1" />
           <xs:attribute name="format">
             <xs:simpleType>
               <xs:restriction base="xs:token">
