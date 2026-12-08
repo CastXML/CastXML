@@ -28,6 +28,7 @@ struct Options
     , Templates(false)
     , Interface(false)
     , HeaderGraph(false)
+    , SourceContracts(false)
     , HaveCC(false)
     , HaveStd(false)
     , HaveTarget(false)
@@ -40,6 +41,7 @@ struct Options
   bool Templates;
   bool Interface;
   bool HeaderGraph;
+  bool SourceContracts;
   bool HaveCC;
   bool HaveStd;
   bool HaveTarget;

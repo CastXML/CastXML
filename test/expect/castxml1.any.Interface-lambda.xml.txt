@@ -1,0 +1,19 @@
+  <Class[^>]* call_operator="_[0-9]+"[^>]*>
+([^
+]*
+)*  <Typedef[^>]* name="Callback"[^>]*>
+([^
+]*
+)*  <Class[^>]* call_operator="_[0-9]+"[^>]*>
+([^
+]*
+)*  <Typedef[^>]* name="Constrained"[^>]*>
+([^
+]*
+)*    <Argument explicit_object="1"[^>]*/>
+([^
+]*
+)*    <Argument type_spelling="[^"]+" explicit_object="1"[^>]*/>
+([^
+]*
+)*    <Constraint expression="HasA&lt;T&gt;"[^>]*/>

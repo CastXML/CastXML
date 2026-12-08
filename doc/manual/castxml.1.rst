@@ -135,6 +135,35 @@ Remaining options are given to the internal Clang compiler.
     entered during preprocessing. It reflects this translation unit's
     configuration and excludes directives skipped by an include guard.
 
+``--castxml-source-contracts=1``
+  With ``--castxml-output=1``, add source contract metadata.
+
+  * C++20 callable declarations retain dependent ``explicit(...)`` conditions
+    and trailing ``requires`` clauses. With template output enabled, primary
+    class-template methods also report template-head and trailing constraints
+    separately. With Clang 18 or later, explicit C++23 object parameters are
+    marked with ``explicit_object="1"``. A lambda closure links to its call
+    operator, including the call operator template when template output is enabled.
+  * Evaluated ``constexpr`` integer, boolean and enum variables include
+    ``initialized_value`` in decimal and its ``initialized_value_kind``.
+    With template output enabled, variable templates retain their initializer,
+    concrete specializations link to the primary template and any selected
+    partial specialization, and argument nodes occur in parameter order.
+  * With Clang 16 or later, ``ModuleMember`` nodes link named C++20 module
+    declarations to their owning module. The ``exported="1"`` attribute marks
+    declarations in an export context, including those in export blocks.
+    With Clang 19 or later, ``ModuleUnit`` records the named unit and its kind,
+    including empty interfaces. ``ModuleImport`` records the resolved target of
+    each explicit local named-module, partition or header-unit import and
+    marks direct re-exports with ``exported="1"``. Imports are reported
+    independently of ``--castxml-start``. Transitive reachability can be computed
+    from the direct import edges of the participating units.
+  * ``Macro`` nodes describe the active definitions from non-system source
+    files after preprocessing, including definitions in macro-only headers.
+    Each carries its definition location, ordered parameters and replacement
+    tokens. This collection follows the translation unit's preprocessing
+    configuration independently of ``--castxml-start``.
+
 ``--castxml-start <name>[,<name>]...``
   Start AST traversal at declaration(s) with the given qualified name(s).
   Multiple names may be specified as a comma-separated list or by repeating

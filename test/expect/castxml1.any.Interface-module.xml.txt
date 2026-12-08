@@ -1,0 +1,14 @@
+  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
+  <Function[^>]* name="direct"[^>]*>
+([^
+]*
+)*  <ModuleMember target="_[0-9]+" module="contract"/>
+  <Function[^>]* name="internal"[^>]*>
+([^
+]*
+)*  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
+  <Namespace[^>]* name="nested"[^>]*>
+([^
+]*
+)*  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
+  <Function[^>]* name="from_block"[^>]*>

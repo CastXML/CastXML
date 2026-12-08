@@ -1,0 +1,13 @@
+    <Method[^>]* name="Box"[^>]* explicit_condition="sizeof\(T\) &gt; 4">
+([^
+]*
+)*      <Constraint expression="Wide&lt;T&gt;" position="trailing" concepts="_[0-9]+"/>
+([^
+]*
+)*      <Constraint expression="Wide&lt;U&gt;" position="template-head" concepts="_[0-9]+"/>
+([^
+]*
+)*      <Constraint expression="[^"]+" position="trailing"/>
+([^
+]*
+)*  <Constructor[^>]* name="Concrete"[^>]* explicit_condition="false"[^>]*>

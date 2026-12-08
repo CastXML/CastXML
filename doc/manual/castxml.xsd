@@ -108,6 +108,7 @@
     <xs:sequence>
       <xs:element name="Argument" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
+          <xs:attribute name="explicit_object" type="xs:int" fixed="1" />
           <xs:attribute name="name" type="name" use="optional" />
           <xs:attribute name="type" type="xs:IDREF" />
           <xs:attribute name="original_type" type="xs:IDREF" use="optional" />
@@ -125,6 +126,8 @@
     <xs:attributeGroup ref="symbolMetadata" />
     <xs:attribute name="effective_noexcept" type="xs:boolean" />
     <xs:attribute name="calling_convention" type="xs:string" />
+    <xs:attribute name="explicit_condition" type="xs:string" />
+    <xs:attribute name="requires" type="xs:string" />
     <xs:attribute name="id" type="xs:ID" />
     <!-- Artificial members or anonymous structs (like ctor) might have an empty name. -->
     <xs:attribute name="name" type="nameOrEmpty" />
@@ -218,6 +221,7 @@
       </xs:element>
       <xs:element name="VTable" type="VTable" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
+    <xs:attribute name="call_operator" type="xs:IDREF" />
     <xs:attributeGroup ref="templateInstance" />
     <xs:attribute name="id" type="xs:ID" />
     <!-- Anonymous records might have an empty name. -->
@@ -324,10 +328,17 @@
   </xs:complexType>
 
   <xs:complexType name="TemplateFunctionArgument">
+    <xs:attribute name="explicit_object" type="xs:int" fixed="1" />
     <xs:attribute name="type_spelling" type="xs:string" use="required" />
     <xs:attribute name="type" type="xs:IDREF" />
     <xs:attribute name="parameter_depth" type="xs:nonNegativeInteger" />
     <xs:attribute name="parameter_index" type="xs:nonNegativeInteger" />
+  </xs:complexType>
+
+  <xs:complexType name="Constraint">
+    <xs:attribute name="expression" type="xs:string" use="required" />
+    <xs:attribute name="concepts" type="xs:IDREFS" />
+    <xs:attribute name="position" type="xs:string" />
   </xs:complexType>
 
   <xs:complexType name="Template">
@@ -339,21 +350,18 @@
           <xs:sequence>
             <xs:element name="TemplateParameter" type="TemplateParameter" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="Argument" type="TemplateFunctionArgument" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="Constraint" type="Constraint" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>
           <xs:attribute name="kind" type="xs:string" />
           <xs:attribute name="name" type="xs:string" use="required" />
           <xs:attribute name="type_spelling" type="xs:string" use="required" />
           <xs:attribute name="access" type="access" />
           <xs:attribute name="static" type="bool" />
+          <xs:attribute name="explicit_condition" type="xs:string" />
           <xs:attribute name="explicit" type="xs:int" fixed="1" />
         </xs:complexType>
       </xs:element>
-      <xs:element name="Constraint" minOccurs="0" maxOccurs="unbounded">
-        <xs:complexType>
-          <xs:attribute name="expression" type="xs:string" use="required" />
-          <xs:attribute name="concepts" type="xs:IDREFS" />
-        </xs:complexType>
-      </xs:element>
+      <xs:element name="Constraint" type="Constraint" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attribute name="id" type="xs:ID" />
     <xs:attribute name="name" type="nameOrEmpty" />
@@ -361,8 +369,12 @@
     <xs:attribute name="access" type="access" />
     <xs:attribute name="type_spelling" type="xs:string" />
     <xs:attribute name="canonical_type" type="xs:string" />
+    <xs:attribute name="init" type="expression" />
+    <xs:attribute name="initialized_value" type="xs:integer" />
+    <xs:attribute name="initialized_value_kind" type="xs:string" />
     <xs:attribute name="constexpr" type="xs:int" fixed="1" />
     <xs:attribute name="type" type="xs:IDREF" />
+    <xs:attribute name="explicit_condition" type="xs:string" />
     <xs:attribute name="consteval" type="xs:int" use="optional" fixed="1" />
     <xs:attribute name="ref_qualifier" type="refQualifier" use="optional" />
     <xs:attributeGroup ref="location" />
@@ -449,6 +461,52 @@
         </xs:complexType>
       </xs:element>
       <xs:element name="CallbackBinding" type="CallbackBinding" />
+      <xs:element name="ModuleUnit">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required" />
+          <xs:attribute name="kind" type="xs:string" use="required" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ModuleImport">
+        <xs:complexType>
+          <xs:attribute name="target" type="xs:string" use="required" />
+          <xs:attribute name="module" type="xs:string" />
+          <xs:attribute name="kind" type="xs:string" use="required" />
+          <xs:attribute name="exported" type="xs:int" fixed="1" />
+          <xs:attribute name="fragment" type="xs:string" />
+          <xs:attributeGroup ref="location" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ModuleMember">
+        <xs:complexType>
+          <xs:attribute name="target" type="xs:IDREF" use="required" />
+          <xs:attribute name="module" type="xs:string" use="required" />
+          <xs:attribute name="exported" type="xs:int" fixed="1" />
+          <xs:attribute name="fragment" type="xs:string" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Macro">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Parameter" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="name" type="xs:string" use="required" />
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="Token" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="spelling" type="xs:string" use="required" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attribute name="name" type="xs:string" use="required" />
+          <xs:attribute name="kind" type="xs:string" use="required" />
+          <xs:attribute name="variadic" type="xs:string" />
+          <xs:attribute name="file" type="xs:IDREF" use="required" />
+          <xs:attribute name="line" type="xs:positiveInteger" use="required" />
+        </xs:complexType>
+      </xs:element>
+
       <xs:element name="File">
         <xs:complexType>
           <xs:attribute name="id" type="xs:ID" />
@@ -505,7 +563,7 @@
             <xs:element name="EnumValue" minOccurs="0" maxOccurs="unbounded">
               <xs:complexType>
                 <xs:attribute name="name" type="name" />
-                <xs:attribute name="init" type="xs:long" />
+                <xs:attribute name="init" type="xs:integer" />
                 <xs:attribute name="attributes" type="attributes" use="optional" />
                 <xs:attribute name="deprecation" type="name" use="optional"/>
                 <xs:attribute name="annotation" type="name" use="optional"/>
@@ -532,6 +590,19 @@
       <xs:element name="Variable">
         <!-- Includes static variables in records. -->
         <xs:complexType>
+          <xs:sequence>
+            <xs:element name="TemplateParameter" type="TemplateParameter" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="TemplateArgument" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="spelling" type="xs:string" use="required" />
+                <xs:attribute name="type" type="xs:IDREF" />
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+          <xs:attributeGroup ref="templateInstance" />
+          <xs:attribute name="partial" type="xs:int" fixed="1" />
+          <xs:attribute name="initialized_value" type="xs:integer" />
+          <xs:attribute name="initialized_value_kind" type="xs:string" />
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="name" type="name" />
           <xs:attribute name="type" type="xs:IDREF" />

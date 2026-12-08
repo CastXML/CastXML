@@ -1,0 +1,6 @@
+  <Method[^>]* name="get"[^>]*>
+    <Argument explicit_object="1" name="self" type="_[0-9]+"[^>]*/>
+([^
+]*
+)*  <Method[^>]* name="peer"[^>]*>
+    <Argument name="self" type="_[0-9]+"[^>]*/>
