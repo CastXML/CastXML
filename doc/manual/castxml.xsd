@@ -375,6 +375,7 @@
     <xs:attribute name="initialized_float_bits" type="xs:hexBinary" />
     <xs:attribute name="initialized_float_format" type="xs:string" />
     <xs:attribute name="initialized_bytes" type="xs:hexBinary" />
+    <xs:attribute name="defined" type="xs:boolean" />
     <xs:attribute name="constexpr" type="xs:int" fixed="1" />
     <xs:attribute name="type" type="xs:IDREF" />
     <xs:attribute name="explicit_condition" type="xs:string" />

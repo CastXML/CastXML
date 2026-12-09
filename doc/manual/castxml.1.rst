@@ -101,6 +101,9 @@ Remaining options are given to the internal Clang compiler.
     defaulted members, destructors, and function template specializations
     report their effective non-throwing status in ``effective_noexcept``
     when Clang has resolved it.
+  * With template output enabled, primary class templates report
+    ``defined="1"`` when a definition is available in the translation unit,
+    or ``defined="0"`` when only declarations are available.
   * On Clang 19 and later, complete dynamic classes include their
     complete-object Itanium vtable groups or Microsoft vftables. Address
     points identify the subobjects and their byte offsets. Slots are indexed

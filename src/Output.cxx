@@ -3520,6 +3520,12 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
   auto const* fn = clang::dyn_cast<clang::FunctionTemplateDecl>(d);
   auto const* alias = clang::dyn_cast<clang::TypeAliasTemplateDecl>(d);
   auto const* var = clang::dyn_cast<clang::VarTemplateDecl>(d);
+  if (this->Opts.Interface) {
+    if (auto const* cls = clang::dyn_cast<clang::ClassTemplateDecl>(d)) {
+      this->OS << " defined=\""
+               << (cls->getTemplatedDecl()->getDefinition() ? 1 : 0) << "\"";
+    }
+  }
   if (fn || alias || var) {
     clang::QualType t = fn ? fn->getTemplatedDecl()->getType()
       : alias              ? alias->getTemplatedDecl()->getUnderlyingType()

@@ -1067,3 +1067,7 @@ if(LLVM_VERSION_MAJOR VERSION_GREATER_EQUAL 7)
   castxml_test_output_castxml1_cxx17(Template-effective-noexcept)
   unset(castxml_test_output_extra_arguments)
 endif()
+
+set(castxml_test_output_extra_arguments --castxml-interface=1 --castxml-templates=1)
+castxml_test_output_castxml1_cxx11(Template-defined)
+unset(castxml_test_output_extra_arguments)
