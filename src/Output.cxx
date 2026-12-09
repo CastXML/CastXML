@@ -3068,7 +3068,8 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
       this->PrintCallingConventionAttribute(fpt);
 #if LLVM_VERSION_MAJOR >= 7
       if ((d->isImplicit() || d->isDefaulted() ||
-           clang::isa<clang::CXXDestructorDecl>(d)) &&
+           clang::isa<clang::CXXDestructorDecl>(d) ||
+           d->getTemplateSpecializationInfo()) &&
           !clang::isUnresolvedExceptionSpec(fpt->getExceptionSpecType()) &&
           fpt->getExceptionSpecType() != clang::EST_Unparsed &&
           !fpt->hasDependentExceptionSpec()) {

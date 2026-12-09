@@ -98,8 +98,9 @@ Remaining options are given to the internal Clang compiler.
     adjustment also have an ``adjusted_type`` reference. For example, a
     by-value argument of type ``int *const`` has signature type ``int *``.
   * Complete C++ records report whether they are aggregates. Implicit members,
-    defaulted members, and destructors report their effective non-throwing
-    status when Clang has resolved it.
+    defaulted members, destructors, and function template specializations
+    report their effective non-throwing status in ``effective_noexcept``
+    when Clang has resolved it.
   * On Clang 19 and later, complete dynamic classes include their
     complete-object Itanium vtable groups or Microsoft vftables. Address
     points identify the subobjects and their byte offsets. Slots are indexed
