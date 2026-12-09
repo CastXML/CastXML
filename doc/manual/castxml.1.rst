@@ -74,6 +74,13 @@ Remaining options are given to the internal Clang compiler.
   reference concepts used in it. These references participate in traversal
   with ``--castxml-start``.
 
+  With Clang 7 and later, user-declared C++17 deduction guides are emitted
+  as ``DeductionGuide`` elements. A guide links to its primary template and
+  reports its printed and canonical signature, including the deduced
+  specialization. Selecting the primary template also selects its
+  user-declared guides. With Clang 10 and later, guides retain a written
+  ``explicit(...)`` condition and C++20 constraints where present.
+
   Instantiated records and functions reference their primary template and
   record their specialization kind. With Clang 8 and later, their
   ``canonical_name`` includes the full scope, including inline namespaces.

@@ -1,0 +1,5 @@
+  <DeductionGuide[^>]* name="Box"[^>]* explicit_condition="sizeof\(T\) &gt; 1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    <Constraint expression="Small&lt;T&gt;" position="template-head" concepts="_[0-9]+"/>
+  </DeductionGuide>

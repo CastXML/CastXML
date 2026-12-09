@@ -411,6 +411,16 @@
       </xs:element>
       <xs:element name="ClassTemplate" type="Template" />
       <xs:element name="FunctionTemplate" type="Template" />
+      <xs:element name="DeductionGuide">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="Template">
+              <xs:attribute name="template" type="xs:IDREF" use="required" />
+              <xs:attribute name="explicit" type="xs:int" fixed="1" />
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="TypeAliasTemplate" type="Template" />
       <xs:element name="VarTemplate" type="Template" />
       <xs:element name="Concept" type="Template" />

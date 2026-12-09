@@ -780,6 +780,11 @@ class ASTVisitor : public ASTVisitorBase
   void OutputTranslationUnitDecl(clang::TranslationUnitDecl const* d,
                                  DumpNode const* dn);
   void OutputTemplate(clang::TemplateDecl const* d, DumpNode const* dn);
+#if LLVM_VERSION_MAJOR >= 7
+  void OutputDeductionGuide(clang::CXXDeductionGuideDecl const* guide,
+                            clang::TemplateParameterList const* params,
+                            DumpNode const* dn);
+#endif
 #if LLVM_VERSION_MAJOR >= 10
   DumpId AddConceptReference(clang::TemplateName name);
 #endif
@@ -1366,6 +1371,21 @@ unsigned int ASTVisitor::AddDumpFile(cx::FileEntryRef f)
   return index;
 }
 
+#if LLVM_VERSION_MAJOR >= 7
+static clang::CXXDeductionGuideDecl const* writtenDeductionGuide(
+  clang::Decl const* decl)
+{
+  if (auto const* pattern = clang::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
+    decl = pattern->getTemplatedDecl();
+  }
+  auto const* guide = clang::dyn_cast<clang::CXXDeductionGuideDecl>(decl);
+  return guide && !guide->isImplicit() &&
+      guide->getTemplateSpecializationKind() == clang::TSK_Undeclared
+    ? guide
+    : nullptr;
+}
+#endif
+
 void ASTVisitor::AddClassTemplateDecl(clang::ClassTemplateDecl const* d,
                                       std::set<DumpId>* emitted)
 {
@@ -1374,6 +1394,17 @@ void ASTVisitor::AddClassTemplateDecl(clang::ClassTemplateDecl const* d,
     if (id && emitted) {
       emitted->insert(id);
     }
+#if LLVM_VERSION_MAJOR >= 7
+    if (!emitted && this->CTX.getLangOpts().CPlusPlus17) {
+      auto name = this->CTX.DeclarationNames.getCXXDeductionGuideName(
+        const_cast<clang::ClassTemplateDecl*>(d->getCanonicalDecl()));
+      for (auto const* decl : d->getDeclContext()->lookup(name)) {
+        if (writtenDeductionGuide(decl)) {
+          this->AddDeclDumpNode(decl, true);
+        }
+      }
+    }
+#endif
     llvm::SmallVector<clang::ClassTemplatePartialSpecializationDecl*, 4>
       partials;
     d->getTemplatedDecl()
@@ -2055,6 +2086,16 @@ void ASTVisitor::OutputDecl(clang::Decl const* d, DumpNode const* dn)
     }
   }
   if (this->Opts.Templates) {
+#if LLVM_VERSION_MAJOR >= 7
+    if (auto const* guide = writtenDeductionGuide(d)) {
+      auto const* pattern = clang::dyn_cast<clang::FunctionTemplateDecl>(d);
+      this->OutputDeductionGuide(
+        guide, pattern ? pattern->getMostRecentDecl()->getTemplateParameters()
+                       : nullptr,
+        dn);
+      return;
+    }
+#endif
     if (auto const* td = clang::dyn_cast<clang::TemplateDecl>(d)) {
       if (clang::isa<clang::ClassTemplateDecl>(td) ||
           clang::isa<clang::FunctionTemplateDecl>(td) ||
@@ -3499,6 +3540,53 @@ void ASTVisitor::OutputConstraint(clang::Expr const* e, char const* indent,
     this->OS << "\"";
   }
   this->OS << "/>\n";
+}
+#endif
+
+#if LLVM_VERSION_MAJOR >= 7
+void ASTVisitor::OutputDeductionGuide(
+  clang::CXXDeductionGuideDecl const* guide,
+  clang::TemplateParameterList const* params, DumpNode const* dn)
+{
+  auto const* target = guide->getDeducedTemplate();
+  auto targetId = this->AddDeclDumpNode(target, false);
+  if (!targetId) {
+    this->OutputUnimplementedDecl(guide, dn);
+    return;
+  }
+  clang::QualType type = guide->getType();
+  this->OS << "  <DeductionGuide";
+  this->PrintIdAttribute(dn);
+  this->PrintNameAttribute(target->getNameAsString());
+  this->PrintContextAttribute(guide);
+  this->PrintLocationAttribute(guide);
+  this->OS << " template=\"_" << targetId << "\""
+           << " type_spelling=\""
+           << encodeXML(type.getAsString(this->PrintingPolicy))
+           << "\" canonical_type=\""
+           << encodeXML(type.getCanonicalType().getAsString(this->PrintingPolicy))
+           << "\"";
+  if (guide->isExplicit()) {
+    this->OS << " explicit=\"1\"";
+  }
+  this->PrintExplicitCondition(guide);
+  this->OS << ">\n";
+  if (params) {
+    this->OutputTemplateParameters(params);
+  }
+  this->OutputTemplateArguments(guide, "    ");
+#if LLVM_VERSION_MAJOR >= 10
+  if (params) {
+    this->OutputConstraint(params->getRequiresClause(), "    ", "template-head");
+  }
+#  if LLVM_VERSION_MAJOR >= 21
+  this->OutputConstraint(guide->getTrailingRequiresClause().ConstraintExpr,
+                         "    ", "trailing");
+#  else
+  this->OutputConstraint(guide->getTrailingRequiresClause(), "    ", "trailing");
+#  endif
+#endif
+  this->OS << "  </DeductionGuide>\n";
 }
 #endif
 

@@ -1,0 +1,7 @@
+  <DeductionGuide[^>]* name="Box"[^>]* template="_[0-9]+" type_spelling="auto \(int\) -&gt; Box&lt;long&gt;" canonical_type="start::Box&lt;long&gt; \(int\)" explicit="1">
+    <Argument type_spelling="int"[^>]*/>
+  </DeductionGuide>
+  <DeductionGuide[^>]* name="Box"[^>]* template="_[0-9]+" type_spelling="auto \(U \*\) -&gt; Box&lt;U&gt;" canonical_type="(start::)?Box&lt;type-parameter-0-0&gt; \(type-parameter-0-0 \*\)">
+    <TemplateParameter kind="type" name="U" declaration="class U"/>
+    <Argument type_spelling="U \*"/>
+  </DeductionGuide>
