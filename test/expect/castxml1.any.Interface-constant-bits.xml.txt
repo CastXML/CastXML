@@ -1,0 +1,28 @@
+  <Variable[^>]* name="negative_zero"[^>]* initialized_float_format="ieee-binary32" initialized_float_bits="80000000"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="positive_zero"[^>]* initialized_float_format="ieee-binary32" initialized_float_bits="00000000"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="rounded"[^>]* initialized_float_format="ieee-binary64" initialized_float_bits="3FB999999999999A"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="equivalent"[^>]* initialized_float_format="ieee-binary64" initialized_float_bits="3FB999999999999A"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="message"[^>]* initialized_bytes="4100ff420000"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="mutable_text" type="_[0-9]+" init="[^"]*" context="_[0-9]+"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="amount"[^>]* instantiation="explicit-specialization"[^>]* initialized_float_format="ieee-binary64" initialized_float_bits="3FD0000000000000"[^>]*>
+([^
+]*
+)*  <VarTemplate[^>]* name="amount"[^>]* initialized_float_format="ieee-binary64" initialized_float_bits="3FE0000000000000"[^>]*>
+([^
+]*
+)*  <VarTemplate[^>]* name="dependent"[^>]* init="sizeof\(T\)">
+([^
+]*
+)*  <VarTemplate[^>]* name="label"[^>]* initialized_bytes="5800590000"[^>]*>

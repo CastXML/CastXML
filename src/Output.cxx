@@ -18,6 +18,7 @@
 #include "Options.h"
 #include "Utils.h"
 
+#include "llvm/ADT/APFloat.h"
 #include "llvm/Config/llvm-config.h"
 
 #include "clang/AST/ASTContext.h"
@@ -2328,9 +2329,19 @@ void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
     return;
   }
   auto const* array = this->CTX.getAsConstantArrayType(d->getType());
-  if (!array ||
-      !array->getElementType()->isSpecificBuiltinType(clang::BuiltinType::UChar) ||
-      array->getSize().getLimitedValue() > 64) {
+  if (!array) {
+    return;
+  }
+  auto element = array->getElementType();
+  unsigned limit = 0;
+  if (element->isSpecificBuiltinType(clang::BuiltinType::UChar)) {
+    limit = 64;
+  } else if (this->Opts.SourceContracts &&
+             (element->isSpecificBuiltinType(clang::BuiltinType::Char_S) ||
+              element->isSpecificBuiltinType(clang::BuiltinType::Char_U))) {
+    limit = 1024;
+  }
+  if (!limit || array->getSize().getLimitedValue() > limit) {
     return;
   }
   auto const* value = d->evaluateValue();
@@ -2347,7 +2358,7 @@ void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
     if (!elt.isInt()) {
       return;
     }
-    unsigned byte = elt.getInt().getZExtValue();
+    unsigned byte = elt.getInt().getZExtValue() & 0xff;
     hex += digits[byte >> 4];
     hex += digits[byte & 15];
   }
@@ -2380,21 +2391,57 @@ void ASTVisitor::PrintExplicitCondition(clang::FunctionDecl const* d)
 #endif
 }
 
+static char const* floatingFormat(llvm::fltSemantics const& semantics)
+{
+  using llvm::APFloat;
+  if (&semantics == &APFloat::IEEEhalf()) {
+    return "ieee-binary16";
+  }
+  if (&semantics == &APFloat::IEEEsingle()) {
+    return "ieee-binary32";
+  }
+  if (&semantics == &APFloat::IEEEdouble()) {
+    return "ieee-binary64";
+  }
+  if (&semantics == &APFloat::IEEEquad()) {
+    return "ieee-binary128";
+  }
+  if (&semantics == &APFloat::x87DoubleExtended()) {
+    return "x87-extended";
+  }
+  return nullptr;
+}
+
 void ASTVisitor::PrintScalarValue(clang::VarDecl const* d)
 {
   auto const* init = d->getInit();
   auto type = d->getType();
   if (!d->isConstexpr() || d->isInvalidDecl() || !init || init->isValueDependent() ||
-      !(type->isIntegerType() || type->isEnumeralType())) {
+      !(type->isIntegerType() || type->isEnumeralType() ||
+        type->isRealFloatingType())) {
     return;
   }
   auto const* value = d->evaluateValue();
-  if (value && value->isInt()) {
+  if (!value) {
+    return;
+  }
+  if (value->isInt()) {
     llvm::SmallString<32> text;
     value->getInt().toString(text, 10);
     auto kind = type->isBooleanType() ? "bool" : type->isEnumeralType() ? "enum" : "integer";
     this->OS << " initialized_value=\"" << text
              << "\" initialized_value_kind=\"" << kind << "\"";
+  } else if (value->isFloat()) {
+    auto const& number = value->getFloat();
+    if (auto const* format = floatingFormat(number.getSemantics())) {
+      auto bits = number.bitcastToAPInt();
+      llvm::SmallString<32> hex;
+      bits.toStringUnsigned(hex, 16);
+      this->OS << " initialized_float_format=\"" << format
+               << "\" initialized_float_bits=\""
+               << std::string(bits.getBitWidth() / 4 - hex.size(), '0')
+               << hex << "\"";
+    }
   }
 }
 
@@ -3494,6 +3541,7 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
       this->OS << " constexpr=\"1\"";
     }
     this->PrintInitAttribute(decl->getInit());
+    this->PrintInitializedBytes(decl);
     this->PrintScalarValue(decl);
   }
   if (fn && fn->getTemplatedDecl()->isConstexpr()) {
