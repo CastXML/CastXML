@@ -94,6 +94,9 @@ Remaining options are given to the internal Clang compiler.
   * Function prototypes report their Clang calling convention. Macro wrappers
     around type attributes are unwrapped on Clang 12 and later. Member pointer
     types whose layout Clang can determine report size and alignment in bits.
+  * Callable arguments whose resolved type changes under Clang's signature
+    adjustment also have an ``adjusted_type`` reference. For example, a
+    by-value argument of type ``int *const`` has signature type ``int *``.
   * Complete C++ records report whether they are aggregates. Implicit members,
     defaulted members, and destructors report their effective non-throwing
     status when Clang has resolved it.
