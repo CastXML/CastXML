@@ -35,22 +35,24 @@
 #include "clang/AST/PrettyPrinter.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/TypeLoc.h"
+#include "clang/Basic/Module.h"
 #include "clang/Basic/FileManager.h"
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Lex/Lexer.h"
+#include "clang/Lex/MacroInfo.h"
 #include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Sema.h"
 #include "llvm/Support/raw_ostream.h"
 
 #if LLVM_VERSION_MAJOR >= 19
 #  include "clang/AST/VTableBuilder.h"
-#  include <algorithm>
 #  include <tuple>
 #endif
 
+#include <algorithm>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -477,6 +479,8 @@ class ASTVisitor : public ASTVisitorBase
                                std::set<DumpId>* emitted = 0);
 
   /** Add declaration context members for output.  */
+  void AddVariableTemplateSpecializations(clang::VarTemplateDecl const* d,
+                                          std::set<DumpId>* emitted = nullptr);
   void AddDeclContextMembers(clang::DeclContext const* dc,
                              std::set<DumpId>& emitted);
 
@@ -495,6 +499,10 @@ class ASTVisitor : public ASTVisitorBase
                              clang::Expr const* initializer, char const* indent);
   void OutputGraphCall(clang::CallExpr const* call);
   void OutputEnteredIncludes();
+  void OutputMacros();
+#if LLVM_VERSION_MAJOR >= 19
+  void OutputModuleImports(clang::DeclContext const* dc);
+#endif
 
   /** Output start tags on top of xml file. */
   void OutputStartXMLTags();
@@ -554,6 +562,13 @@ class ASTVisitor : public ASTVisitorBase
   /** Print init="..." attribute. */
   void PrintInitAttribute(clang::Expr const* init);
   void PrintInitializedBytes(clang::VarDecl const* d);
+  void PrintScalarValue(clang::VarDecl const* d);
+  void PrintExpressionAttribute(char const* name, clang::Expr const* expr);
+  void PrintExplicitCondition(clang::FunctionDecl const* d);
+#if LLVM_VERSION_MAJOR >= 10
+  void OutputConstraint(clang::Expr const* expr, char const* indent,
+                        char const* position = nullptr);
+#endif
 
   /** Print a basetype="..." attribute with the XML IDREF for
       the given type.  Also queues the given type for later output.  */
@@ -1404,10 +1419,32 @@ void ASTVisitor::AddFunctionTemplateDecl(clang::FunctionTemplateDecl const* d,
   }
 }
 
+void ASTVisitor::AddVariableTemplateSpecializations(
+  clang::VarTemplateDecl const* d, std::set<DumpId>* emitted)
+{
+  auto add = [&](clang::VarTemplateSpecializationDecl const* spec) {
+    DumpId id = this->AddDeclDumpNode(spec, true);
+    if (id && emitted) {
+      emitted->insert(id);
+    }
+  };
+  for (auto const* spec : d->specializations()) {
+    add(spec);
+  }
+  llvm::SmallVector<clang::VarTemplatePartialSpecializationDecl*, 4> partials;
+  d->getPartialSpecializations(partials);
+  for (auto const* partial : partials) {
+    add(partial);
+  }
+}
+
 void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
                                        std::set<DumpId>& emitted)
 {
   bool const isTranslationUnit = clang::isa<clang::TranslationUnitDecl>(dc);
+#if LLVM_VERSION_MAJOR >= 16
+  bool const isExportBlock = this->Opts.SourceContracts && clang::isa<clang::ExportDecl>(dc);
+#endif
 
   for (clang::DeclContext::decl_iterator i = dc->decls_begin(),
                                          e = dc->decls_end();
@@ -1415,7 +1452,11 @@ void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
     clang::Decl const* d = *i;
 
     // Skip declarations that are not really members of this context.
-    if (d->getDeclContext() != dc) {
+    if (d->getDeclContext() != dc
+#if LLVM_VERSION_MAJOR >= 16
+        && !isExportBlock
+#endif
+    ) {
       continue;
     }
 
@@ -1469,6 +1510,22 @@ void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
           static_cast<clang::FunctionTemplateDecl const*>(d), &emitted);
         continue;
       } break;
+#if LLVM_VERSION_MAJOR >= 16
+      case clang::Decl::Export:
+        if (this->Opts.SourceContracts) {
+          this->AddDeclContextMembers(clang::cast<clang::ExportDecl>(d), emitted);
+          continue;
+        }
+        break;
+#endif
+#if LLVM_VERSION_MAJOR >= 19
+      case clang::Decl::Import:
+        if (this->Opts.SourceContracts && this->CTX.getLangOpts().CPlusPlus20) {
+          // Imports are collected separately, independently of --castxml-start.
+          continue;
+        }
+        break;
+#endif
       case clang::Decl::LinkageSpec: {
         this->AddDeclContextMembers(
           static_cast<clang::LinkageSpecDecl const*>(d), emitted);
@@ -1480,6 +1537,12 @@ void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
         if (nd->isInline()) {
           this->AddDeclContextMembers(nd, emitted);
           continue;
+        }
+      } break;
+      case clang::Decl::VarTemplate: {
+        if (this->Opts.SourceContracts && this->Opts.Templates) {
+          this->AddVariableTemplateSpecializations(
+            clang::cast<clang::VarTemplateDecl>(d), &emitted);
         }
       } break;
       case clang::Decl::Using: {
@@ -1509,6 +1572,13 @@ void ASTVisitor::AddStartDecl(clang::Decl const* d)
     case clang::Decl::FunctionTemplate:
       this->AddFunctionTemplateDecl(
         static_cast<clang::FunctionTemplateDecl const*>(d));
+      break;
+    case clang::Decl::VarTemplate:
+      this->AddDeclDumpNode(d, true);
+      if (this->Opts.SourceContracts && this->Opts.Templates) {
+        this->AddVariableTemplateSpecializations(
+          clang::cast<clang::VarTemplateDecl>(d));
+      }
       break;
     case clang::Decl::Namespace: {
       if (!static_cast<clang::NamespaceDecl const*>(d)->isInline()) {
@@ -1832,6 +1902,104 @@ void ASTVisitor::ProcessCommentQueue()
   }
 }
 
+#if LLVM_VERSION_MAJOR >= 19
+void ASTVisitor::OutputModuleImports(clang::DeclContext const* dc)
+{
+  for (auto const* decl : dc->decls()) {
+    if (auto const* block = clang::dyn_cast<clang::ExportDecl>(decl)) {
+      this->OutputModuleImports(block);
+      continue;
+    }
+    auto const* import = clang::dyn_cast<clang::ImportDecl>(decl);
+    if (!import || import->isImplicit() || import->isFromASTFile()) {
+      continue;
+    }
+    auto const* target = import->getImportedModule();
+    if (!target || !(target->isNamedModuleUnit() || target->isHeaderUnit())) {
+      continue;
+    }
+    auto const* owner = import->getOwningModule();
+    auto const* unit = this->CTX.getCurrentNamedModule();
+    this->OS << "  <ModuleImport target=\"" << encodeXML(target->getFullModuleName())
+             << "\"";
+    if (unit) {
+      this->OS << " module=\"" << encodeXML(unit->getFullModuleName()) << "\"";
+    }
+    if (target->isHeaderUnit()) {
+      this->OS << " kind=\"header-unit\"";
+    } else if (target->isModulePartition()) {
+      this->OS << " kind=\"partition\"";
+    } else {
+      this->OS << " kind=\"named\"";
+    }
+    // Clang represents an export-import as an ImportDecl at file scope
+    // and records its re-export on the owning module.
+    if (owner && std::any_of(owner->Exports.begin(), owner->Exports.end(),
+                             [target](clang::Module::ExportDecl const& entry) {
+#  if LLVM_VERSION_MAJOR >= 23
+                               return entry.first == target;
+#  else
+                               return entry.getPointer() == target;
+#  endif
+                             })) {
+      this->OS << " exported=\"1\"";
+    }
+    if (owner && owner->isPrivateModule()) {
+      this->OS << " fragment=\"private\"";
+    } else if (owner && owner->isGlobalModule()) {
+      this->OS << " fragment=\"global\"";
+    }
+    this->PrintLocationAttribute(import);
+    this->OS << "/>\n";
+  }
+}
+#endif
+
+void ASTVisitor::OutputMacros()
+{
+  auto& preprocessor = this->CI.getPreprocessor();
+  auto const& sources = this->CI.getSourceManager();
+  using Entry = std::pair<llvm::StringRef, clang::MacroInfo const*>;
+  std::vector<Entry> macros;
+  for (auto const& entry : preprocessor.macros(/*IncludeExternalMacros=*/false)) {
+    auto const* name = entry.first;
+    auto definition = preprocessor.getMacroDefinition(name);
+    auto const* info = definition.getMacroInfo();
+    if (info && !definition.isAmbiguous() && !info->isBuiltinMacro()) {
+      auto location = info->getDefinitionLoc();
+      if (location.isValid() && !sources.isInSystemHeader(location) &&
+          this->getFileEntryRefForID(sources.getFileID(location))) {
+        macros.emplace_back(name->getName(), info);
+      }
+    }
+  }
+  std::sort(macros.begin(), macros.end(),
+            [](Entry const& a, Entry const& b) { return a.first < b.first; });
+  for (auto const& entry : macros) {
+    auto const* info = entry.second;
+    auto location = info->getDefinitionLoc();
+    auto file = this->getFileEntryRefForID(sources.getFileID(location));
+    auto id = this->AddDumpFile(*file);
+    this->OS << "  <Macro name=\"" << encodeXML(entry.first.str())
+             << "\" kind=\"" << (info->isFunctionLike() ? "function" : "object")
+             << "\" file=\"f" << id << "\" line=\""
+             << sources.getSpellingLineNumber(location) << "\"";
+    if (info->isVariadic()) {
+      this->OS << " variadic=\"" << (info->isGNUVarargs() ? "gnu" : "c99") << "\"";
+    }
+    this->OS << ">\n";
+    if (info->isFunctionLike()) {
+      for (auto const* param : info->params()) {
+        this->OS << "    <Parameter name=\"" << encodeXML(param->getName().str()) << "\"/>\n";
+      }
+    }
+    for (auto const& token : info->tokens()) {
+      this->OS << "    <Token spelling=\"" << encodeXML(preprocessor.getSpelling(token)) << "\"/>\n";
+    }
+    this->OS << "  </Macro>\n";
+  }
+}
+
 void ASTVisitor::ProcessFileQueue()
 {
   if (this->FileBuiltin) {
@@ -1857,6 +2025,34 @@ void ASTVisitor::ProcessFileQueue()
 
 void ASTVisitor::OutputDecl(clang::Decl const* d, DumpNode const* dn)
 {
+#if LLVM_VERSION_MAJOR >= 16
+  if (this->Opts.SourceContracts && clang::isa<clang::NamedDecl>(d)) {
+    auto const* owner = d->getOwningModule();
+    auto const* module = owner;
+    if (owner && (owner->isGlobalModule() || owner->isPrivateModule())) {
+      module = owner->getTopLevelModule();
+    }
+    if (module && module->isNamedModuleUnit()) {
+      this->OS << "  <ModuleMember target=\"_" << dn->Index << "\" module=\""
+               << encodeXML(module->getFullModuleName()) << "\"";
+      if (d->isInExportDeclContext()) {
+        this->OS << " exported=\"1\"";
+      }
+      if (owner->isExplicitGlobalModule()) {
+        this->OS << " fragment=\"global\"";
+      } else if (owner->isPrivateModule()) {
+        this->OS << " fragment=\"private\"";
+      }
+      this->OS << "/>\n";
+    }
+  }
+#endif
+  if (this->Opts.SourceContracts && this->Opts.Templates) {
+    if (auto const* var = clang::dyn_cast<clang::VarTemplateSpecializationDecl>(d)) {
+      this->OutputVarDecl(var, dn);
+      return;
+    }
+  }
   if (this->Opts.Templates) {
     if (auto const* td = clang::dyn_cast<clang::TemplateDecl>(d)) {
       if (clang::isa<clang::ClassTemplateDecl>(td) ||
@@ -1934,7 +2130,13 @@ void ASTVisitor::OutputCvQualifiedType(DumpNode const* dn)
 
 ASTVisitor::DumpId ASTVisitor::GetContextIdRef(clang::DeclContext const* dc)
 {
-  while (dc->isInlineNamespace()) {
+  while (dc->isInlineNamespace()
+#if LLVM_VERSION_MAJOR >= 16
+         || (this->Opts.SourceContracts &&
+             (clang::isa<clang::ExportDecl>(dc) ||
+              clang::isa<clang::LinkageSpecDecl>(dc)))
+#endif
+  ) {
     dc = dc->getParent();
   }
 
@@ -2152,6 +2354,50 @@ void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
   this->OS << " initialized_bytes=\"" << hex << "\"";
 }
 
+void ASTVisitor::PrintExpressionAttribute(char const* name, clang::Expr const* expr)
+{
+  if (expr) {
+    std::string text;
+    llvm::raw_string_ostream out(text);
+    PrinterHelper helper(*this);
+    expr->printPretty(out, &helper, this->PrintingPolicy);
+    this->OS << ' ' << name << "=\"" << encodeXML(out.str()) << "\"";
+  }
+}
+
+void ASTVisitor::PrintExplicitCondition(clang::FunctionDecl const* d)
+{
+#if LLVM_VERSION_MAJOR >= 10
+  if (auto const* ctor = clang::dyn_cast<clang::CXXConstructorDecl>(d)) {
+    this->PrintExpressionAttribute("explicit_condition", ctor->getExplicitSpecifier().getExpr());
+  } else if (auto const* converter = clang::dyn_cast<clang::CXXConversionDecl>(d)) {
+    this->PrintExpressionAttribute("explicit_condition", converter->getExplicitSpecifier().getExpr());
+  } else if (auto const* guide = clang::dyn_cast<clang::CXXDeductionGuideDecl>(d)) {
+    this->PrintExpressionAttribute("explicit_condition", guide->getExplicitSpecifier().getExpr());
+  }
+#else
+  (void)d;
+#endif
+}
+
+void ASTVisitor::PrintScalarValue(clang::VarDecl const* d)
+{
+  auto const* init = d->getInit();
+  auto type = d->getType();
+  if (!d->isConstexpr() || d->isInvalidDecl() || !init || init->isValueDependent() ||
+      !(type->isIntegerType() || type->isEnumeralType())) {
+    return;
+  }
+  auto const* value = d->evaluateValue();
+  if (value && value->isInt()) {
+    llvm::SmallString<32> text;
+    value->getInt().toString(text, 10);
+    auto kind = type->isBooleanType() ? "bool" : type->isEnumeralType() ? "enum" : "integer";
+    this->OS << " initialized_value=\"" << text
+             << "\" initialized_value_kind=\"" << kind << "\"";
+  }
+}
+
 void ASTVisitor::PrintBaseTypeAttribute(clang::Type const* c, bool complete)
 {
   this->OS << " basetype=\"";
@@ -2260,6 +2506,11 @@ bool ASTVisitor::PrintHelpStmt(clang::Stmt const* s, llvm::raw_ostream& os)
       clang::DeclRefExpr const* e = static_cast<clang::DeclRefExpr const*>(s);
       if (clang::NamedDecl const* d =
             clang::dyn_cast<clang::NamedDecl>(e->getDecl())) {
+        if (this->Opts.SourceContracts &&
+            clang::isa<clang::NonTypeTemplateParmDecl>(d)) {
+          os << d->getName();
+          return true;
+        }
         std::string s;
         {
           llvm::raw_string_ostream rso(s);
@@ -2690,6 +2941,16 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
       !clang::isa<clang::CXXConstructorDecl>(d) &&
         !clang::isa<clang::CXXDestructorDecl>(d));
   }
+  if (this->Opts.SourceContracts) {
+    this->PrintExplicitCondition(d);
+#if LLVM_VERSION_MAJOR >= 10
+#  if LLVM_VERSION_MAJOR >= 21
+    this->PrintExpressionAttribute("requires", d->getTrailingRequiresClause().ConstraintExpr);
+#  else
+    this->PrintExpressionAttribute("requires", d->getTrailingRequiresClause());
+#  endif
+#endif
+  }
 
   if (flags & FH_Static) {
     this->OS << " static=\"1\"";
@@ -2887,6 +3148,11 @@ void ASTVisitor::OutputFunctionArgument(clang::ParmVarDecl const* a,
                                         bool complete, clang::Expr const* def)
 {
   this->OS << "    <Argument";
+#if LLVM_VERSION_MAJOR >= 18
+  if (this->Opts.SourceContracts && a->isExplicitObjectParameter()) {
+    this->OS << " explicit_object=\"1\"";
+  }
+#endif
   std::string name = a->getName().str();
   if (!name.empty()) {
     this->PrintNameAttribute(name);
@@ -3121,6 +3387,11 @@ void ASTVisitor::OutputTemplateArguments(clang::FunctionDecl const* fn,
     clang::QualType t = param->getType();
     this->OS << indent << "<Argument type_spelling=\""
              << encodeXML(t.getAsString(this->PrintingPolicy)) << "\"";
+#if LLVM_VERSION_MAJOR >= 18
+    if (this->Opts.SourceContracts && param->isExplicitObjectParameter()) {
+      this->OS << " explicit_object=\"1\"";
+    }
+#endif
     bool canReferenceType = !t->isDependentType();
 #if LLVM_VERSION_MAJOR >= 19
     canReferenceType |= clang::isa<clang::PackIndexingType>(t.getTypePtr());
@@ -3134,6 +3405,54 @@ void ASTVisitor::OutputTemplateArguments(clang::FunctionDecl const* fn,
     this->OS << "/>\n";
   }
 }
+
+#if LLVM_VERSION_MAJOR >= 10
+void ASTVisitor::OutputConstraint(clang::Expr const* e, char const* indent,
+                                  char const* position)
+{
+  if (!e) {
+    return;
+  }
+  std::string text;
+  llvm::raw_string_ostream out(text);
+  PrinterHelper helper(*this);
+  e->printPretty(out, this->Opts.SourceContracts ? &helper : nullptr,
+                 this->PrintingPolicy);
+  this->OS << indent << "<Constraint expression=\"" << encodeXML(out.str())
+           << "\"";
+  if (position) {
+    this->OS << " position=\"" << position << "\"";
+  }
+  std::set<DumpId> concepts;
+  std::vector<clang::Stmt const*> pending(1, e);
+  while (!pending.empty()) {
+    auto const* stmt = pending.back();
+    pending.pop_back();
+    if (auto const* use =
+          clang::dyn_cast<clang::ConceptSpecializationExpr>(stmt)) {
+      clang::TemplateName name(use->getNamedConcept());
+      if (DumpId id = this->AddConceptReference(name)) {
+        concepts.insert(id);
+      }
+    }
+    for (auto const* child : stmt->children()) {
+      if (child) {
+        pending.push_back(child);
+      }
+    }
+  }
+  if (!concepts.empty()) {
+    this->OS << " concepts=\"";
+    char const* sep = "";
+    for (auto id : concepts) {
+      this->OS << sep << "_" << id;
+      sep = " ";
+    }
+    this->OS << "\"";
+  }
+  this->OS << "/>\n";
+}
+#endif
 
 void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
                                 DumpNode const* dn)
@@ -3169,11 +3488,22 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
     }
 #endif
   }
+  if (var && this->Opts.SourceContracts) {
+    auto const* decl = var->getTemplatedDecl();
+    if (decl->isConstexpr()) {
+      this->OS << " constexpr=\"1\"";
+    }
+    this->PrintInitAttribute(decl->getInit());
+    this->PrintScalarValue(decl);
+  }
   if (fn && fn->getTemplatedDecl()->isConstexpr()) {
     this->OS << " constexpr=\"1\"";
   }
   if (fn) {
     auto const* decl = fn->getTemplatedDecl();
+    if (this->Opts.SourceContracts) {
+      this->PrintExplicitCondition(decl);
+    }
     this->PrintConstevalAttribute(decl);
     if (auto const* fpt = decl->getType()->getAs<clang::FunctionProtoType>()) {
       this->PrintRefQualifierAttribute(fpt);
@@ -3229,65 +3559,47 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
             (conversion && conversion->isExplicit())) {
           this->OS << " explicit=\"1\"";
         }
+        if (this->Opts.SourceContracts) {
+          this->PrintExplicitCondition(method);
+        }
         this->OS << ">\n";
         if (memberTemplate) {
           this->OutputTemplateParameters(memberTemplate->getTemplateParameters(),
                                          "      ");
         }
         this->OutputTemplateArguments(method, "      ");
+#if LLVM_VERSION_MAJOR >= 10
+        if (this->Opts.SourceContracts) {
+          if (memberTemplate) {
+            this->OutputConstraint(
+              memberTemplate->getTemplateParameters()->getRequiresClause(),
+              "      ", "template-head");
+          }
+#  if LLVM_VERSION_MAJOR >= 21
+          this->OutputConstraint(method->getTrailingRequiresClause().ConstraintExpr,
+                                 "      ", "trailing");
+#  else
+          this->OutputConstraint(method->getTrailingRequiresClause(),
+                                 "      ", "trailing");
+#  endif
+        }
+#endif
         this->OS << "    </Method>\n";
       }
     }
   }
 #if LLVM_VERSION_MAJOR >= 10
-  auto writeConstraint = [this](clang::Expr const* e) {
-    if (e) {
-      std::string text;
-      llvm::raw_string_ostream out(text);
-      e->printPretty(out, nullptr, this->PrintingPolicy);
-      this->OS << "    <Constraint expression=\"" << encodeXML(out.str())
-               << "\"";
-      std::set<DumpId> concepts;
-      std::vector<clang::Stmt const*> pending(1, e);
-      while (!pending.empty()) {
-        auto const* stmt = pending.back();
-        pending.pop_back();
-        if (auto const* use =
-              clang::dyn_cast<clang::ConceptSpecializationExpr>(stmt)) {
-          clang::TemplateName name(use->getNamedConcept());
-          if (DumpId id = this->AddConceptReference(name)) {
-            concepts.insert(id);
-          }
-        }
-        for (auto const* child : stmt->children()) {
-          if (child) {
-            pending.push_back(child);
-          }
-        }
-      }
-      if (!concepts.empty()) {
-        this->OS << " concepts=\"";
-        char const* sep = "";
-        for (auto id : concepts) {
-          this->OS << sep << "_" << id;
-          sep = " ";
-        }
-        this->OS << "\"";
-      }
-      this->OS << "/>\n";
-    }
-  };
-  writeConstraint(d->getTemplateParameters()->getRequiresClause());
+  this->OutputConstraint(d->getTemplateParameters()->getRequiresClause(), "    ");
   if (fn) {
 #  if LLVM_VERSION_MAJOR >= 21
-    writeConstraint(
-      fn->getTemplatedDecl()->getTrailingRequiresClause().ConstraintExpr);
+    this->OutputConstraint(
+      fn->getTemplatedDecl()->getTrailingRequiresClause().ConstraintExpr, "    ");
 #  else
-    writeConstraint(fn->getTemplatedDecl()->getTrailingRequiresClause());
+    this->OutputConstraint(fn->getTemplatedDecl()->getTrailingRequiresClause(), "    ");
 #  endif
   }
   if (auto const* conceptDecl = clang::dyn_cast<clang::ConceptDecl>(d)) {
-    writeConstraint(conceptDecl->getConstraintExpr());
+    this->OutputConstraint(conceptDecl->getConstraintExpr(), "    ");
   }
 #endif
   this->OS << "  </" << d->getDeclKindName() << ">\n";
@@ -3510,6 +3822,17 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
       d->getNameForDiagnostic(rso, this->PrintingPolicy, false);
     }
     this->PrintNameAttribute(rso.str());
+  }
+  if (this->Opts.SourceContracts && dx && dx->isLambda()) {
+    auto const* call = dx->getLambdaCallOperator();
+    auto const* generic = call->getDescribedFunctionTemplate();
+    if (!generic || this->Opts.Templates) {
+      auto const* callable = generic ? static_cast<clang::Decl const*>(generic)
+                                     : static_cast<clang::Decl const*>(call);
+      if (DumpId id = this->AddDeclDumpNode(callable, false)) {
+        this->OS << " call_operator=\"_" << id << "\"";
+      }
+    }
   }
   clang::AccessSpecifier access = clang::AS_none;
   if (clang::ClassTemplateSpecializationDecl const* dxts =
@@ -3842,10 +4165,35 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
   this->PrintIdAttribute(dn);
   this->PrintNameAttribute(d->getName().str());
   this->PrintTypeAttribute(d->getType(), dn->Complete);
+  auto const* spec = this->Opts.SourceContracts && this->Opts.Templates
+    ? clang::dyn_cast<clang::VarTemplateSpecializationDecl>(d)
+    : nullptr;
+  auto const* partial = spec
+    ? clang::dyn_cast<clang::VarTemplatePartialSpecializationDecl>(spec)
+    : nullptr;
+  if (partial) {
+    if (DumpId id = this->AddDeclDumpNode(spec->getSpecializedTemplate(), true)) {
+      this->OS << " template=\"_" << id << "\"";
+    }
+    this->OS << " partial=\"1\"";
+  } else if (spec) {
+    this->PrintInstantiation(spec, spec->getSpecializedTemplate(),
+                             spec->getSpecializationKind());
+    auto pattern = spec->getSpecializedTemplateOrPartial();
+    if (auto const* selected =
+          pattern.dyn_cast<clang::VarTemplatePartialSpecializationDecl*>()) {
+      if (DumpId id = this->AddDeclDumpNode(selected, true)) {
+        this->OS << " selected_partial=\"_" << id << "\"";
+      }
+    }
+  }
   if (!this->IsCastXMLTypedefType(d->getType())) {
     this->PrintInitAttribute(d->getInit());
     if (this->Opts.CastXml) {
       this->PrintInitializedBytes(d);
+    }
+    if (this->Opts.SourceContracts) {
+      this->PrintScalarValue(d);
     }
   }
   this->PrintContextAttribute(d);
@@ -3870,20 +4218,41 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
 #endif
   }
 
-  if (this->Opts.Interface && !d->getDeclContext()->isDependentContext() &&
+  if (this->Opts.Interface && !partial &&
+      !d->getDeclContext()->isDependentContext() &&
       !d->getType()->isDependentType()) {
     this->PrintSymbolAttributes(d->getMostRecentDecl(), d->getLanguageLinkage());
   }
   bool const isTranslationUnit =
     clang::isa<clang::TranslationUnitDecl>(d->getDeclContext());
-  if (!isTranslationUnit) {
+  if (!isTranslationUnit && !partial) {
     // FIXME: Recognize 'extern "C" int var;' inside a namespace.
     this->PrintMangledAttribute(d);
   }
   this->PrintAttributesAttribute(d);
   this->PrintCommentAttribute(d, dn);
 
-  this->OS << "/>\n";
+  if (spec) {
+    this->OS << ">\n";
+    if (partial) {
+      this->OutputTemplateParameters(partial->getTemplateParameters());
+    }
+    for (auto const& arg : spec->getTemplateArgs().asArray()) {
+      std::string text;
+      llvm::raw_string_ostream out(text);
+      arg.print(this->PrintingPolicy, out, true);
+      this->OS << "    <TemplateArgument spelling=\"" << encodeXML(out.str())
+               << "\"";
+      if (arg.getKind() == clang::TemplateArgument::Type &&
+          !arg.getAsType()->isDependentType()) {
+        this->PrintTypeAttribute(arg.getAsType(), false);
+      }
+      this->OS << "/>\n";
+    }
+    this->OS << "  </Variable>\n";
+  } else {
+    this->OS << "/>\n";
+  }
 }
 
 void ASTVisitor::OutputFunctionDecl(clang::FunctionDecl const* d,
@@ -4381,6 +4750,24 @@ void ASTVisitor::HandleTranslationUnit(clang::TranslationUnitDecl const* tu)
 
   if (this->Opts.HeaderGraph) {
     this->OutputEnteredIncludes();
+  }
+
+  if (this->Opts.SourceContracts) {
+#if LLVM_VERSION_MAJOR >= 19
+    if (this->CTX.getLangOpts().CPlusPlus20) {
+      auto const* module = this->CTX.getCurrentNamedModule();
+      if (module) {
+        this->OS << "  <ModuleUnit name=\"" << encodeXML(module->getFullModuleName())
+                 << "\"";
+        auto kind = module->isModulePartition()
+          ? (module->isModuleInterfaceUnit() ? "interface-partition" : "implementation-partition")
+          : (module->isModuleInterfaceUnit() ? "interface" : "implementation");
+        this->OS << " kind=\"" << kind << "\"/>\n";
+      }
+      this->OutputModuleImports(tu);
+    }
+#endif
+    this->OutputMacros();
   }
 
   // Dump the filename queue.

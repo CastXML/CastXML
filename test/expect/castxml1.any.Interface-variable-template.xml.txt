@@ -1,0 +1,14 @@
+  <Variable[^>]* name="width"[^>]* template="_[0-9]+" instantiation="explicit-specialization" canonical_name="start::width&lt;int, 2&gt;"[^>]* initialized_value="7"[^>]*>
+([^
+]*
+)*    <TemplateArgument spelling="int" type="_[0-9]+"/>
+    <TemplateArgument spelling="2"/>
+([^
+]*
+)*  <Variable[^>]* name="width"[^>]* instantiation="implicit"[^>]* selected_partial="_[0-9]+"[^>]* initialized_value="13"[^>]*>
+([^
+]*
+)*  <Variable[^>]* name="width"[^>]* template="_[0-9]+" partial="1" init="13" initialized_value="13" initialized_value_kind="integer" context="_[0-9]+" location="f1:3" file="f1" line="3">
+([^
+]*
+)*  <VarTemplate[^>]* name="width"[^>]* constexpr="1" init="N"[^>]*>
