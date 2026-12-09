@@ -74,6 +74,13 @@ Remaining options are given to the internal Clang compiler.
   reference concepts used in it. These references participate in traversal
   with ``--castxml-start``.
 
+  With Clang 7 and later, user-declared C++17 deduction guides are emitted
+  as ``DeductionGuide`` elements. A guide links to its primary template and
+  reports its printed and canonical signature, including the deduced
+  specialization. Selecting the primary template also selects its
+  user-declared guides. With Clang 10 and later, guides retain a written
+  ``explicit(...)`` condition and C++20 constraints where present.
+
   Instantiated records and functions reference their primary template and
   record their specialization kind. With Clang 8 and later, their
   ``canonical_name`` includes the full scope, including inline namespaces.
@@ -98,8 +105,12 @@ Remaining options are given to the internal Clang compiler.
     adjustment also have an ``adjusted_type`` reference. For example, a
     by-value argument of type ``int *const`` has signature type ``int *``.
   * Complete C++ records report whether they are aggregates. Implicit members,
-    defaulted members, and destructors report their effective non-throwing
-    status when Clang has resolved it.
+    defaulted members, destructors, and function template specializations
+    report their effective non-throwing status in ``effective_noexcept``
+    when Clang has resolved it.
+  * With template output enabled, primary class templates report
+    ``defined="1"`` when a definition is available in the translation unit,
+    or ``defined="0"`` when only declarations are available.
   * On Clang 19 and later, complete dynamic classes include their
     complete-object Itanium vtable groups or Microsoft vftables. Address
     points identify the subobjects and their byte offsets. Slots are indexed

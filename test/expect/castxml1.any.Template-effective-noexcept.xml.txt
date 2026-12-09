@@ -1,0 +1,7 @@
+  <Function[^>]* instantiation="explicit-declaration"[^>]* name="first"[^>]* effective_noexcept="1"[^>]*>
+([^
+]*
+)*  <Function[^>]* instantiation="explicit-declaration"[^>]* name="equivalent"[^>]* effective_noexcept="1"[^>]*>
+([^
+]*
+)*  <Function[^>]* instantiation="explicit-declaration"[^>]* name="throwing"[^>]* effective_noexcept="0"[^>]*>

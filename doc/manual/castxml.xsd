@@ -375,6 +375,7 @@
     <xs:attribute name="initialized_float_bits" type="xs:hexBinary" />
     <xs:attribute name="initialized_float_format" type="xs:string" />
     <xs:attribute name="initialized_bytes" type="xs:hexBinary" />
+    <xs:attribute name="defined" type="xs:boolean" />
     <xs:attribute name="constexpr" type="xs:int" fixed="1" />
     <xs:attribute name="type" type="xs:IDREF" />
     <xs:attribute name="explicit_condition" type="xs:string" />
@@ -410,6 +411,16 @@
       </xs:element>
       <xs:element name="ClassTemplate" type="Template" />
       <xs:element name="FunctionTemplate" type="Template" />
+      <xs:element name="DeductionGuide">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="Template">
+              <xs:attribute name="template" type="xs:IDREF" use="required" />
+              <xs:attribute name="explicit" type="xs:int" fixed="1" />
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="TypeAliasTemplate" type="Template" />
       <xs:element name="VarTemplate" type="Template" />
       <xs:element name="Concept" type="Template" />
