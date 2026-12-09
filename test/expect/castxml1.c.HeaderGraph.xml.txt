@@ -1,0 +1,6 @@
+<CastXML format="[^"]+" header_graph="1">
+  <Function[^>]* name="start"[^>]*/>
+  <FunctionBody function="_[0-9]+" location="f[0-9]+:[0-9]+"[^>]*>
+    <Call kind="direct" target="_[0-9]+"/>
+    <Reference target="_[0-9]+"/>
+  </FunctionBody>

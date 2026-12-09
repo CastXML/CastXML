@@ -122,6 +122,8 @@ int main(int argc_in, char const** argv_in)
     "    Include template declarations in CastXML output.\n"
     "  --castxml-interface=1\n"
     "    Include additional ABI and C++ interface metadata.\n"
+    "  --castxml-header-graph=1\n"
+    "    Include function body dependencies and entered include edges.\n"
     "  --castxml-output=<v>\n"
     "    Write castxml-format output to <src>.xml or file named by '-o'\n"
     "    The <v> specifies the \"epic\" format version number to generate,\n"
@@ -180,6 +182,12 @@ int main(int argc_in, char const** argv_in)
         return 1;
       }
       opts.Interface = true;
+    } else if (strncmp(argv[i], "--castxml-header-graph=", 23) == 0) {
+      if (opts.HeaderGraph || strcmp(argv[i] + 23, "1") != 0) {
+        std::cerr << "error: expected a single --castxml-header-graph=1\n";
+        return 1;
+      }
+      opts.HeaderGraph = true;
     } else if (strncmp(argv[i], "--castxml-output=", 17) == 0) {
       if (!opts.CastXml) {
         opts.CastXml = true;
@@ -367,6 +375,10 @@ int main(int argc_in, char const** argv_in)
   }
   if (opts.Interface && !opts.CastXml) {
     std::cerr << "error: --castxml-interface=1 requires --castxml-output=1\n";
+    return 1;
+  }
+  if (opts.HeaderGraph && !opts.CastXml) {
+    std::cerr << "error: --castxml-header-graph=1 requires --castxml-output=1\n";
     return 1;
   }
   if (opts.GccXml && opts.CastXml) {

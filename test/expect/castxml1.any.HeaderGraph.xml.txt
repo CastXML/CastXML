@@ -1,0 +1,42 @@
+<CastXML format="[^"]+" header_graph="1">
+([^
+]*
+)*  <Variable[^>]* name="slot"[^>]*/>
+  <CallbackBinding function="_[0-9]+" slot="_[0-9]+"/>
+([^
+]*
+)*  <Function[^>]* name="entry"[^>]*>
+([^
+]*
+)*  <FunctionBody function="_[0-9]+" location="f[0-9]+:[0-9]+"[^>]*>
+    <TypeUse type="_[0-9]+"/>
+    <Call kind="constructor" target="_[0-9]+"/>
+    <Call kind="direct" target="_[0-9]+"/>
+    <Reference target="_[0-9]+"/>
+    <Call kind="direct" target="_[0-9]+">
+      <CallbackArgument index="0" function="_[0-9]+"/>
+    </Call>
+([^
+]*
+)*    <CallbackBinding function="_[0-9]+" slot="_[0-9]+"/>
+([^
+]*
+)*    <Call kind="virtual" target="_[0-9]+"/>
+    <Reference target="_[0-9]+"/>
+    <Call kind="direct" target="_[0-9]+"/>
+    <Call kind="indirect" parameter="1"/>
+    <Call kind="indirect" target="_[0-9]+"/>
+  </FunctionBody>
+([^
+]*
+)*  <FunctionBody function="_[0-9]+" location="f[0-9]+:[0-9]+"[^>]*>
+    <Call kind="dependent"/>
+  </FunctionBody>
+([^
+]*
+)*  <Function[^>]* name="empty"[^>]*/>
+  <FunctionBody function="_[0-9]+" location="f[0-9]+:[0-9]+"[^>]*>
+  </FunctionBody>
+([^
+]*
+)*  <Include source="f[0-9]+" target="f[0-9]+"/>

@@ -109,6 +109,32 @@ Remaining options are given to the internal Clang compiler.
     is enabled. Construction vtables and standalone Microsoft vbtable
     contents are outside this output.
 
+``--castxml-header-graph=1``
+  With ``--castxml-output=1``, mark the document with ``header_graph="1"``
+  and include dependencies from the same translation unit.
+
+  * ``FunctionBody`` links to the emitted function or function template and
+    gives the definition location and describes its written, non-system
+    body, including written constructor
+    initializers. A body with no dependencies still has an element.
+    ``--castxml-start`` limits which bodies are visited. A referenced
+    declaration can be included without collecting its body. Template
+    bodies still deferred by delayed template parsing have no body element.
+  * ``Call`` distinguishes direct, virtual, constructor, indirect and
+    dependent calls. Its target, when present, is a declaration ID.
+    An indirect call through a parameter can report the zero-based parameter
+    index. A virtual target identifies the declaration selected statically.
+  * ``Reference`` links to referenced non-local declarations, and
+    ``TypeUse`` links to the types of non-dependent local variables.
+    ``CallbackArgument`` records a function passed directly to a
+    function-pointer parameter of a free function. ``CallbackBinding``
+    links a function to a non-local slot that directly receives its address.
+    These facts describe source expressions and do not resolve runtime
+    dispatch or follow pointer aliases.
+  * ``Include`` links the including and included ``File`` IDs for files
+    entered during preprocessing. It reflects this translation unit's
+    configuration and excludes directives skipped by an include guard.
+
 ``--castxml-start <name>[,<name>]...``
   Start AST traversal at declaration(s) with the given qualified name(s).
   Multiple names may be specified as a comma-separated list or by repeating
