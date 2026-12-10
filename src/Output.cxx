@@ -636,6 +636,9 @@ class ASTVisitor : public ASTVisitorBase
       friends of the given class.  Also queues the friends for later
       output.  */
   void PrintBefriendingAttribute(clang::CXXRecordDecl const* dx);
+  void PrintFriendTemplates(clang::CXXRecordDecl const* d);
+  void OutputDependentRecord(clang::CXXRecordDecl const* d,
+                             std::string const& indent);
 
   /** Print a comment="..." attribute showing the declaration's comment.  */
   void PrintCommentAttribute(clang::Decl const* d, DumpNode const* dn);
@@ -2879,6 +2882,73 @@ void ASTVisitor::PrintBefriendingAttribute(clang::CXXRecordDecl const* dx)
   }
 }
 
+void ASTVisitor::PrintFriendTemplates(clang::CXXRecordDecl const* d)
+{
+  std::set<DumpId> ids;
+  for (auto const* grant : d->friends()) {
+    auto const* target = clang::dyn_cast_or_null<clang::ClassTemplateDecl>(
+      grant->getFriendDecl());
+    if (target) {
+      if (DumpId id = this->AddDeclDumpNode(target->getCanonicalDecl(), false)) {
+        ids.insert(id);
+      } else {
+        return;
+      }
+    }
+  }
+  this->OS << " friend_templates=\"";
+  char const* sep = "";
+  for (DumpId id : ids) {
+    this->OS << sep << "_" << id;
+    sep = " ";
+  }
+  this->OS << "\"";
+}
+
+void ASTVisitor::OutputDependentRecord(clang::CXXRecordDecl const* d,
+                                       std::string const& indent)
+{
+  char const* kind = d->isUnion() ? "union" : d->isClass() ? "class" : "struct";
+  this->OS << indent << "<Definition kind=\"" << kind << "\"";
+  this->PrintFriendTemplates(d);
+  this->OS << ">\n";
+  auto const memberIndent = indent + "  ";
+  for (auto const& base : d->bases()) {
+    this->OS << memberIndent << "<PatternBase type_spelling=\""
+             << encodeXML(base.getType().getAsString(this->PrintingPolicy))
+             << "\"";
+    this->PrintAccessAttribute(base.getAccessSpecifier());
+    if (base.isVirtual()) {
+      this->OS << " virtual=\"1\"";
+    }
+    this->OS << "/>\n";
+  }
+  for (auto const* field : d->fields()) {
+    this->OS << memberIndent << "<PatternField";
+    this->PrintNameAttribute(field->getNameAsString());
+    this->PrintAccessAttribute(field->getAccess());
+    this->OS << " type_spelling=\""
+             << encodeXML(field->getType().getAsString(this->PrintingPolicy))
+             << "\"";
+    if (auto const* width = field->getBitWidth()) {
+      std::string bits;
+      llvm::raw_string_ostream out(bits);
+      width->printPretty(out, nullptr, this->PrintingPolicy);
+      this->OS << " bit_width=\"" << encodeXML(out.str()) << "\"";
+    }
+    auto const* record = field->getType()->getAsCXXRecordDecl();
+    if (record && record->isAnonymousStructOrUnion() &&
+        record->isCompleteDefinition()) {
+      this->OS << ">\n";
+      this->OutputDependentRecord(record, memberIndent + "  ");
+      this->OS << memberIndent << "</PatternField>\n";
+    } else {
+      this->OS << "/>\n";
+    }
+  }
+  this->OS << indent << "</Definition>\n";
+}
+
 void ASTVisitor::PrintCommentAttribute(clang::Decl const* d,
                                        DumpNode const* dn)
 {
@@ -3745,6 +3815,13 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
     this->OutputConstraint(conceptDecl->getConstraintExpr(), "    ");
   }
 #endif
+  if (this->Opts.Interface && this->Opts.Templates) {
+    if (auto const* cls = clang::dyn_cast<clang::ClassTemplateDecl>(d)) {
+      if (auto const* definition = cls->getTemplatedDecl()->getDefinition()) {
+        this->OutputDependentRecord(definition, "    ");
+      }
+    }
+  }
   this->OS << "  </" << d->getDeclKindName() << ">\n";
 }
 
@@ -4045,6 +4122,9 @@ void ASTVisitor::OutputRecordDecl(clang::RecordDecl const* d,
         this->PrintUsingsAttribute(dx);
       }
       this->PrintBefriendingAttribute(dx);
+      if (dx && this->Opts.Interface && this->Opts.Templates) {
+        this->PrintFriendTemplates(dx);
+      }
     }
   } else {
     this->OS << " incomplete=\"1\"";
@@ -4153,6 +4233,15 @@ void ASTVisitor::OutputClassTemplatePartialSpecializationDecl(
         this->OS << " spelling=\"" << encodeXML(spelling) << "\"";
       }
       this->OS << "/>\n";
+    }
+  }
+  if (this->Opts.Interface) {
+#if LLVM_VERSION_MAJOR >= 10
+    this->OutputConstraint(d->getTemplateParameters()->getRequiresClause(),
+                           "    ", "template-head");
+#endif
+    if (auto const* definition = d->getDefinition()) {
+      this->OutputDependentRecord(definition, "    ");
     }
   }
   this->OS << "  </ClassTemplatePartialSpecialization>\n";
@@ -4802,6 +4891,9 @@ void ASTVisitor::OutputStartXMLTags()
              << ".5.0\"";
     if (this->Opts.HeaderGraph) {
       this->OS << " header_graph=\"1\"";
+    }
+    if (this->Opts.Interface && this->Opts.Templates) {
+      this->OS << " template_definitions=\"1\"";
     }
     this->OS << ">\n";
   } else if (this->Opts.GccXml) {
