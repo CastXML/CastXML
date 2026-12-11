@@ -1,0 +1,27 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Function id="_1" name="start" returns="_5" context="_6" location="f1:1" file="f1" line="1" language_linkage="C\+\+" visibility="default" symbol="_Z5startDF128_" calling_convention="cdecl" mangled="_Z5startDF128_">
+    <Argument type="_7" location="f1:1" file="f1" line="1"/>
+  </Function>
+  <Function id="_2" name="start" returns="_5" context="_6" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol="_Z5startg" calling_convention="cdecl" mangled="_Z5startg">
+    <Argument type="_8" location="f1:2" file="f1" line="2"/>
+  </Function>
+  <Function id="_3" name="start" returns="_5" context="_6" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol="_Z5startiDF128_DF128_dz" calling_convention="cdecl" mangled="_Z5startiDF128_DF128_dz">
+    <Argument type="_9" location="f1:3" file="f1" line="3"/>
+    <Argument type="_7" location="f1:3" file="f1" line="3"/>
+    <Argument type="_7" location="f1:3" file="f1" line="3"/>
+    <Argument type="_10" location="f1:3" file="f1" line="3"/>
+    <Ellipsis/>
+  </Function>
+  <Function id="_4" name="start" returns="_5" context="_6" location="f1:4" file="f1" line="4" language_linkage="C\+\+" visibility="default" calling_convention="cdecl" mangled="">
+    <Argument type="_11" location="f1:4" file="f1" line="4"/>
+  </Function>
+  <FundamentalType id="_5" name="void" size="0" align="8"/>
+  <FundamentalType id="_7" name="_Float128" size="128" align="128"/>
+  <FundamentalType id="_8" name="__float128" size="128" align="128"/>
+  <FundamentalType id="_9" name="int" size="32" align="32"/>
+  <FundamentalType id="_10" name="double" size="64" align="64"/>
+  <PointerType id="_11" type="_7" size="64" align="64"/>
+  <Namespace id="_6" name="::"/>
+  <File id="f1" name=".*/test/input/GNU-_Float128-mangling.cxx"/>
+</CastXML>$
