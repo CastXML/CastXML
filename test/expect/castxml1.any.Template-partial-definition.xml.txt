@@ -1,0 +1,19 @@
+<CastXML format="[^"]+" template_definitions="1">
+([^
+]*
+)*  <ClassTemplatePartialSpecialization[^>]*>
+    <TemplateParameter[^>]* name="T"[^>]*/>
+    <TemplateArgument spelling="T [*]"/>
+    <Constraint expression="\(sizeof\(T\) &gt; 1\)" position="template-head"[^>]*/>
+    <Definition kind="struct" friend_templates="_[0-9]+">
+      <PatternBase type_spelling="Base&lt;T&gt;" access="public"/>
+      <PatternField name="field" access="public" type_spelling="T"/>
+      <PatternField name="flag" access="public" type_spelling="unsigned int" bit_width="1"/>
+      <PatternField name=""[^>]*>
+        <Definition kind="union" friend_templates="">
+          <PatternField name="first"[^>]*/>
+          <PatternField name="second"[^>]*/>
+        </Definition>
+      </PatternField>
+    </Definition>
+  </ClassTemplatePartialSpecialization>

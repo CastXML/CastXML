@@ -249,6 +249,7 @@
     <xs:attribute name="bases" type="access-prefixed-ids" use="optional" />
     <xs:attribute name="usings" type="access-prefixed-ids" use="optional" />
     <xs:attribute name="befriending" type="xs:IDREFS" use="optional" />
+    <xs:attribute name="friend_templates" type="optionalIdRefs" />
     <!-- ABI data size in bits, emitted only when different from size. -->
     <xs:attribute name="dsize" type="xs:unsignedLong" use="optional" />
     <xs:attributeGroup ref="optionalAbi" />
@@ -362,6 +363,7 @@
         </xs:complexType>
       </xs:element>
       <xs:element name="Constraint" type="Constraint" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="Definition" type="DependentRecordDefinition" minOccurs="0" />
     </xs:sequence>
     <xs:attribute name="id" type="xs:ID" />
     <xs:attribute name="name" type="nameOrEmpty" />
@@ -389,6 +391,35 @@
     <xs:attribute name="slot" type="xs:IDREF" use="required" />
   </xs:complexType>
 
+  <xs:simpleType name="optionalIdRefs">
+    <xs:list itemType="xs:IDREF" />
+  </xs:simpleType>
+
+  <xs:complexType name="DependentRecordDefinition">
+    <xs:sequence>
+      <xs:element name="PatternBase" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="type_spelling" type="xs:string" use="required" />
+          <xs:attribute name="access" type="access" />
+          <xs:attribute name="virtual" type="bool" />
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="PatternField" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Definition" type="DependentRecordDefinition" minOccurs="0" />
+          </xs:sequence>
+          <xs:attribute name="name" type="nameOrEmpty" use="required" />
+          <xs:attribute name="type_spelling" type="xs:string" use="required" />
+          <xs:attribute name="access" type="access" />
+          <xs:attribute name="bit_width" type="expression" />
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="kind" type="xs:string" use="required" />
+    <xs:attribute name="friend_templates" type="optionalIdRefs" />
+  </xs:complexType>
+
   <xs:complexType name="Items">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
 
@@ -401,6 +432,8 @@
                 <xs:attribute name="spelling" type="xs:string" />
               </xs:complexType>
             </xs:element>
+            <xs:element name="Constraint" type="Constraint" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="Definition" type="DependentRecordDefinition" minOccurs="0" />
           </xs:sequence>
           <xs:attribute name="id" type="xs:ID" />
           <xs:attribute name="template" type="xs:IDREF" use="required" />
@@ -845,6 +878,7 @@
       <xs:complexContent>
         <xs:extension base="Items">
           <xs:attribute name="header_graph" type="xs:int" fixed="1" />
+          <xs:attribute name="template_definitions" type="xs:int" fixed="1" />
           <xs:attribute name="format">
             <xs:simpleType>
               <xs:restriction base="xs:token">

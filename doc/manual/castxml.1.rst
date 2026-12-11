@@ -111,6 +111,14 @@ Remaining options are given to the internal Clang compiler.
   * With template output enabled, primary class templates report
     ``defined="1"`` when a definition is available in the translation unit,
     or ``defined="0"`` when only declarations are available.
+  * With template output enabled, the root carries
+    ``template_definitions="1"``. Defined class templates and class template
+    partial specializations include a ``Definition`` with declared bases and
+    fields, including nested anonymous records. Partial specializations
+    also report their template-head constraints when present. Dependent
+    definitions describe source declarations and have no instantiated
+    sizes or offsets. The ``friend_templates`` list references the class
+    templates granted access, and is empty when there are no such grants.
   * On Clang 19 and later, complete dynamic classes include their
     complete-object Itanium vtable groups or Microsoft vftables. Address
     points identify the subobjects and their byte offsets. Slots are indexed
