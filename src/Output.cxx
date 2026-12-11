@@ -545,6 +545,8 @@ class ASTVisitor : public ASTVisitorBase
 
   /** Print a mangled="..." attribute.  */
   std::string GetSymbolName(clang::NamedDecl const* d);
+  std::string FixupGNUFloat128Name(clang::NamedDecl const* d,
+                                  std::string name);
   bool CanMeasureMemberPointer(clang::MemberPointerType const* t,
                                clang::Type const* classType) const;
   void PrintCallingConventionAttribute(clang::FunctionProtoType const* t);
@@ -2232,6 +2234,62 @@ void ASTVisitor::PrintNameAttribute(llvm::StringRef name)
   this->PrintNameAttribute(std::string(name));
 }
 
+std::string ASTVisitor::FixupGNUFloat128Name(clang::NamedDecl const* d,
+                                           std::string name)
+{
+  // GCC encodes its _Float128 as DF128_, whereas Clang's __float128
+  // encodes g. The stand-in record also takes a substitution slot, so
+  // replacing its source-name in an arbitrary mangling is unsafe.
+  static std::string const standIn = "__castxml_Float128_s";
+  static std::string const encoded = std::to_string(standIn.size()) + standIn;
+  auto const at = name.find(encoded);
+  auto const* f = clang::dyn_cast<clang::FunctionDecl>(d);
+  if (at == std::string::npos || name.compare(0, 2, "_Z") != 0 ||
+      name.find(encoded, at + encoded.size()) != std::string::npos || !f ||
+      !f->getIdentifier() ||
+      !f->getDeclContext()->isFileContext() ||
+      f->getTemplatedKind() != clang::FunctionDecl::TK_NonTemplate ||
+      f->hasAttr<clang::AsmLabelAttr>() ||
+      this->MangleContext->getKind() != clang::MangleContext::MK_Itanium ||
+      !this->CTX.getTargetInfo().getTriple().isOSBinFormatELF()) {
+    return name;
+  }
+
+  auto const* proto = f->getType()->getAs<clang::FunctionProtoType>();
+  if (!proto) {
+    return name;
+  }
+  std::string suffix;
+  bool found = false;
+  for (auto param : proto->param_types()) {
+    clang::QualType type = this->CTX.getCanonicalType(param).getUnqualifiedType();
+    auto const* rec = type->getAsCXXRecordDecl();
+    if (rec && rec->getDeclContext()->isTranslationUnit() &&
+        rec->getIdentifier() && rec->getName() == standIn) {
+      found = true;
+      suffix += "DF128_";
+    } else if (!type->isBuiltinType()) {
+      return name;
+    } else if (found) {
+      std::string typeName;
+      llvm::raw_string_ostream os(typeName);
+      this->MangleContext->mangleCXXRTTIName(type, os);
+      os.flush();
+      if (typeName.compare(0, 4, "_ZTS") != 0) {
+        return name;
+      }
+      suffix += typeName.substr(4);
+    }
+  }
+  if (!found) {
+    return name;
+  }
+  if (proto->isVariadic()) {
+    suffix += 'z';
+  }
+  return name.substr(0, at) + suffix;
+}
+
 std::string ASTVisitor::GetSymbolName(clang::NamedDecl const* d)
 {
   // Compute the mangled name.
@@ -2241,6 +2299,7 @@ std::string ASTVisitor::GetSymbolName(clang::NamedDecl const* d)
     this->MangleContext->mangleName(d, rso);
   }
 
+  s = this->FixupGNUFloat128Name(d, std::move(s));
   // We cannot mangle some types correctly because Clang does not have
   // them as internal types, so skip mangled attributes involving them.
   if (s.find("__castxml") != std::string::npos) {
@@ -2294,7 +2353,8 @@ void ASTVisitor::PrintSymbolAttributes(clang::NamedDecl const* d,
   }
 #if LLVM_VERSION_MAJOR >= 19
   if (hasSingleSymbol) {
-    auto symbol = this->NameGenerator->getName(d);
+    auto symbol =
+      this->FixupGNUFloat128Name(d, this->NameGenerator->getName(d));
     if (!symbol.empty() && symbol.find("__castxml") == std::string::npos) {
       this->OS << " symbol=\"" << encodeXML(symbol) << "\"";
     }
