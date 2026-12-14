@@ -386,11 +386,13 @@ int main(int argc_in, char const** argv_in)
     return 1;
   }
   if (opts.HeaderGraph && !opts.CastXml) {
-    std::cerr << "error: --castxml-header-graph=1 requires --castxml-output=1\n";
+    std::cerr
+      << "error: --castxml-header-graph=1 requires --castxml-output=1\n";
     return 1;
   }
   if (opts.SourceContracts && !opts.CastXml) {
-    std::cerr << "error: --castxml-source-contracts=1 requires --castxml-output=1\n";
+    std::cerr
+      << "error: --castxml-source-contracts=1 requires --castxml-output=1\n";
     return 1;
   }
   if (opts.GccXml && opts.CastXml) {

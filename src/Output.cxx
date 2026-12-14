@@ -36,8 +36,8 @@
 #include "clang/AST/PrettyPrinter.h"
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/TypeLoc.h"
-#include "clang/Basic/Module.h"
 #include "clang/Basic/FileManager.h"
+#include "clang/Basic/Module.h"
 #include "clang/Basic/SourceLocation.h"
 #include "clang/Basic/Specifiers.h"
 #include "clang/Basic/TargetInfo.h"
@@ -497,7 +497,8 @@ class ASTVisitor : public ASTVisitorBase
   void ProcessFileQueue();
   void OutputFunctionBody(clang::Decl const* d, DumpNode const* dn);
   void OutputCallbackBinding(clang::ValueDecl const* slot,
-                             clang::Expr const* initializer, char const* indent);
+                             clang::Expr const* initializer,
+                             char const* indent);
   void OutputGraphCall(clang::CallExpr const* call);
   void OutputEnteredIncludes();
   void OutputMacros();
@@ -1135,7 +1136,8 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
         static_cast<clang::DeducedTemplateSpecializationType const*>(
           t.getTypePtr());
       if (this->Opts.CastXml && dts->isSugared()) {
-        return this->AddTypeDumpNode(DumpType(dts->desugar(), c), complete, dq);
+        return this->AddTypeDumpNode(DumpType(dts->desugar(), c), complete,
+                                     dq);
       }
     } break;
 #endif
@@ -1156,7 +1158,8 @@ ASTVisitor::DumpId ASTVisitor::AddTypeDumpNode(DumpType dt, bool complete,
       auto const* utt =
         static_cast<clang::UnaryTransformType const*>(t.getTypePtr());
       if (this->Opts.CastXml && utt->isSugared()) {
-        return this->AddTypeDumpNode(DumpType(utt->desugar(), c), complete, dq);
+        return this->AddTypeDumpNode(DumpType(utt->desugar(), c), complete,
+                                     dq);
       }
     } break;
 #if LLVM_VERSION_MAJOR < 22
@@ -1378,7 +1381,8 @@ unsigned int ASTVisitor::AddDumpFile(cx::FileEntryRef f)
 static clang::CXXDeductionGuideDecl const* writtenDeductionGuide(
   clang::Decl const* decl)
 {
-  if (auto const* pattern = clang::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
+  if (auto const* pattern =
+        clang::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
     decl = pattern->getTemplatedDecl();
   }
   auto const* guide = clang::dyn_cast<clang::CXXDeductionGuideDecl>(decl);
@@ -1478,7 +1482,8 @@ void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
 {
   bool const isTranslationUnit = clang::isa<clang::TranslationUnitDecl>(dc);
 #if LLVM_VERSION_MAJOR >= 16
-  bool const isExportBlock = this->Opts.SourceContracts && clang::isa<clang::ExportDecl>(dc);
+  bool const isExportBlock =
+    this->Opts.SourceContracts && clang::isa<clang::ExportDecl>(dc);
 #endif
 
   for (clang::DeclContext::decl_iterator i = dc->decls_begin(),
@@ -1548,15 +1553,18 @@ void ASTVisitor::AddDeclContextMembers(clang::DeclContext const* dc,
 #if LLVM_VERSION_MAJOR >= 16
       case clang::Decl::Export:
         if (this->Opts.SourceContracts) {
-          this->AddDeclContextMembers(clang::cast<clang::ExportDecl>(d), emitted);
+          this->AddDeclContextMembers(clang::cast<clang::ExportDecl>(d),
+                                      emitted);
           continue;
         }
         break;
 #endif
 #if LLVM_VERSION_MAJOR >= 19
       case clang::Decl::Import:
-        if (this->Opts.SourceContracts && this->CTX.getLangOpts().CPlusPlus20) {
-          // Imports are collected separately, independently of --castxml-start.
+        if (this->Opts.SourceContracts &&
+            this->CTX.getLangOpts().CPlusPlus20) {
+          // Imports are collected separately, independently of
+          // --castxml-start.
           continue;
         }
         break;
@@ -1672,7 +1680,8 @@ void ASTVisitor::ProcessQueue()
           if (auto const* var = clang::dyn_cast<clang::VarDecl>(qe.Decl)) {
             auto const* initialized = var->getAnyInitializer();
             this->OutputCallbackBinding(var, initialized, "  ");
-          } else if (auto const* field = clang::dyn_cast<clang::FieldDecl>(qe.Decl)) {
+          } else if (auto const* field =
+                       clang::dyn_cast<clang::FieldDecl>(qe.Decl)) {
             this->OutputCallbackBinding(field, field->getInClassInitializer(),
                                         "  ");
           }
@@ -1701,11 +1710,13 @@ static bool hasGraphDeclaration(clang::ValueDecl const* value)
   if (auto const* var = clang::dyn_cast_or_null<clang::VarDecl>(value)) {
     return !var->isLocalVarDeclOrParm();
   }
-  return value && clang::isa<clang::FunctionDecl, clang::FieldDecl,
-                             clang::EnumConstantDecl>(value);
+  return value &&
+    clang::isa<clang::FunctionDecl, clang::FieldDecl, clang::EnumConstantDecl>(
+           value);
 }
 
-static clang::FunctionDecl const* callbackFunction(clang::Expr const* expression)
+static clang::FunctionDecl const* callbackFunction(
+  clang::Expr const* expression)
 {
   if (!expression) {
     return nullptr;
@@ -1716,14 +1727,16 @@ static clang::FunctionDecl const* callbackFunction(clang::Expr const* expression
       expression = unary->getSubExpr()->IgnoreParenImpCasts();
     }
   }
-  return clang::dyn_cast_or_null<clang::FunctionDecl>(referencedValue(expression));
+  return clang::dyn_cast_or_null<clang::FunctionDecl>(
+    referencedValue(expression));
 }
 
 void ASTVisitor::OutputCallbackBinding(clang::ValueDecl const* slot,
                                        clang::Expr const* initializer,
                                        char const* indent)
 {
-  if (!hasGraphDeclaration(slot) || !slot->getType()->isFunctionPointerType()) {
+  if (!hasGraphDeclaration(slot) ||
+      !slot->getType()->isFunctionPointerType()) {
     return;
   }
   if (auto const* function = callbackFunction(initializer)) {
@@ -1795,12 +1808,14 @@ void ASTVisitor::OutputFunctionBody(clang::Decl const* d, DumpNode const* dn)
   auto const& sources = this->CI.getSourceManager();
   if (!body || !definition || definition->isImplicit() ||
       definition->isDefaulted() ||
-      sources.isInSystemHeader(sources.getExpansionLoc(definition->getLocation()))) {
+      sources.isInSystemHeader(
+        sources.getExpansionLoc(definition->getLocation()))) {
     return;
   }
 
   std::vector<clang::Stmt const*> pending{ body };
-  if (auto const* ctor = clang::dyn_cast<clang::CXXConstructorDecl>(definition)) {
+  if (auto const* ctor =
+        clang::dyn_cast<clang::CXXConstructorDecl>(definition)) {
     for (auto const* init : ctor->inits()) {
       if (init->isWritten()) {
         pending.push_back(init->getInit());
@@ -1822,7 +1837,8 @@ void ASTVisitor::OutputFunctionBody(clang::Decl const* d, DumpNode const* dn)
       this->OutputGraphCall(call);
     } else if (auto const* construct =
                  clang::dyn_cast<clang::CXXConstructExpr>(statement)) {
-      if (DumpId id = this->AddDeclDumpNode(construct->getConstructor(), false)) {
+      if (DumpId id =
+            this->AddDeclDumpNode(construct->getConstructor(), false)) {
         this->OS << "    <Call kind=\"constructor\" target=\"_" << id
                  << "\"/>\n";
       }
@@ -1955,8 +1971,8 @@ void ASTVisitor::OutputModuleImports(clang::DeclContext const* dc)
     }
     auto const* owner = import->getOwningModule();
     auto const* unit = this->CTX.getCurrentNamedModule();
-    this->OS << "  <ModuleImport target=\"" << encodeXML(target->getFullModuleName())
-             << "\"";
+    this->OS << "  <ModuleImport target=\""
+             << encodeXML(target->getFullModuleName()) << "\"";
     if (unit) {
       this->OS << " module=\"" << encodeXML(unit->getFullModuleName()) << "\"";
     }
@@ -1969,14 +1985,15 @@ void ASTVisitor::OutputModuleImports(clang::DeclContext const* dc)
     }
     // Clang represents an export-import as an ImportDecl at file scope
     // and records its re-export on the owning module.
-    if (owner && std::any_of(owner->Exports.begin(), owner->Exports.end(),
-                             [target](clang::Module::ExportDecl const& entry) {
+    if (owner &&
+        std::any_of(owner->Exports.begin(), owner->Exports.end(),
+                    [target](clang::Module::ExportDecl const& entry) {
 #  if LLVM_VERSION_MAJOR >= 23
-                               return entry.first == target;
+                      return entry.first == target;
 #  else
                                return entry.getPointer() == target;
 #  endif
-                             })) {
+                    })) {
       this->OS << " exported=\"1\"";
     }
     if (owner && owner->isPrivateModule()) {
@@ -1996,7 +2013,8 @@ void ASTVisitor::OutputMacros()
   auto const& sources = this->CI.getSourceManager();
   using Entry = std::pair<llvm::StringRef, clang::MacroInfo const*>;
   std::vector<Entry> macros;
-  for (auto const& entry : preprocessor.macros(/*IncludeExternalMacros=*/false)) {
+  for (auto const& entry :
+       preprocessor.macros(/*IncludeExternalMacros=*/false)) {
     auto const* name = entry.first;
     auto definition = preprocessor.getMacroDefinition(name);
     auto const* info = definition.getMacroInfo();
@@ -2016,20 +2034,24 @@ void ASTVisitor::OutputMacros()
     auto file = this->getFileEntryRefForID(sources.getFileID(location));
     auto id = this->AddDumpFile(*file);
     this->OS << "  <Macro name=\"" << encodeXML(entry.first.str())
-             << "\" kind=\"" << (info->isFunctionLike() ? "function" : "object")
+             << "\" kind=\""
+             << (info->isFunctionLike() ? "function" : "object")
              << "\" file=\"f" << id << "\" line=\""
              << sources.getSpellingLineNumber(location) << "\"";
     if (info->isVariadic()) {
-      this->OS << " variadic=\"" << (info->isGNUVarargs() ? "gnu" : "c99") << "\"";
+      this->OS << " variadic=\"" << (info->isGNUVarargs() ? "gnu" : "c99")
+               << "\"";
     }
     this->OS << ">\n";
     if (info->isFunctionLike()) {
       for (auto const* param : info->params()) {
-        this->OS << "    <Parameter name=\"" << encodeXML(param->getName().str()) << "\"/>\n";
+        this->OS << "    <Parameter name=\""
+                 << encodeXML(param->getName().str()) << "\"/>\n";
       }
     }
     for (auto const& token : info->tokens()) {
-      this->OS << "    <Token spelling=\"" << encodeXML(preprocessor.getSpelling(token)) << "\"/>\n";
+      this->OS << "    <Token spelling=\""
+               << encodeXML(preprocessor.getSpelling(token)) << "\"/>\n";
     }
     this->OS << "  </Macro>\n";
   }
@@ -2083,7 +2105,8 @@ void ASTVisitor::OutputDecl(clang::Decl const* d, DumpNode const* dn)
   }
 #endif
   if (this->Opts.SourceContracts && this->Opts.Templates) {
-    if (auto const* var = clang::dyn_cast<clang::VarTemplateSpecializationDecl>(d)) {
+    if (auto const* var =
+          clang::dyn_cast<clang::VarTemplateSpecializationDecl>(d)) {
       this->OutputVarDecl(var, dn);
       return;
     }
@@ -2093,8 +2116,9 @@ void ASTVisitor::OutputDecl(clang::Decl const* d, DumpNode const* dn)
     if (auto const* guide = writtenDeductionGuide(d)) {
       auto const* pattern = clang::dyn_cast<clang::FunctionTemplateDecl>(d);
       this->OutputDeductionGuide(
-        guide, pattern ? pattern->getMostRecentDecl()->getTemplateParameters()
-                       : nullptr,
+        guide,
+        pattern ? pattern->getMostRecentDecl()->getTemplateParameters()
+                : nullptr,
         dn);
       return;
     }
@@ -2327,7 +2351,8 @@ void ASTVisitor::PrintCallingConventionAttribute(
   clang::FunctionProtoType const* t)
 {
   this->OS << " calling_convention=\""
-           << clang::FunctionType::getNameForCallConv(t->getCallConv()) << "\"";
+           << clang::FunctionType::getNameForCallConv(t->getCallConv())
+           << "\"";
 }
 
 void ASTVisitor::PrintOffsetAttribute(unsigned int const& offset)
@@ -2409,7 +2434,8 @@ void ASTVisitor::PrintInitializedBytes(clang::VarDecl const* d)
   this->OS << " initialized_bytes=\"" << hex << "\"";
 }
 
-void ASTVisitor::PrintExpressionAttribute(char const* name, clang::Expr const* expr)
+void ASTVisitor::PrintExpressionAttribute(char const* name,
+                                          clang::Expr const* expr)
 {
   if (expr) {
     std::string text;
@@ -2424,11 +2450,16 @@ void ASTVisitor::PrintExplicitCondition(clang::FunctionDecl const* d)
 {
 #if LLVM_VERSION_MAJOR >= 10
   if (auto const* ctor = clang::dyn_cast<clang::CXXConstructorDecl>(d)) {
-    this->PrintExpressionAttribute("explicit_condition", ctor->getExplicitSpecifier().getExpr());
-  } else if (auto const* converter = clang::dyn_cast<clang::CXXConversionDecl>(d)) {
-    this->PrintExpressionAttribute("explicit_condition", converter->getExplicitSpecifier().getExpr());
-  } else if (auto const* guide = clang::dyn_cast<clang::CXXDeductionGuideDecl>(d)) {
-    this->PrintExpressionAttribute("explicit_condition", guide->getExplicitSpecifier().getExpr());
+    this->PrintExpressionAttribute("explicit_condition",
+                                   ctor->getExplicitSpecifier().getExpr());
+  } else if (auto const* converter =
+               clang::dyn_cast<clang::CXXConversionDecl>(d)) {
+    this->PrintExpressionAttribute(
+      "explicit_condition", converter->getExplicitSpecifier().getExpr());
+  } else if (auto const* guide =
+               clang::dyn_cast<clang::CXXDeductionGuideDecl>(d)) {
+    this->PrintExpressionAttribute("explicit_condition",
+                                   guide->getExplicitSpecifier().getExpr());
   }
 #else
   (void)d;
@@ -2460,7 +2491,8 @@ void ASTVisitor::PrintScalarValue(clang::VarDecl const* d)
 {
   auto const* init = d->getInit();
   auto type = d->getType();
-  if (!d->isConstexpr() || d->isInvalidDecl() || !init || init->isValueDependent() ||
+  if (!d->isConstexpr() || d->isInvalidDecl() || !init ||
+      init->isValueDependent() ||
       !(type->isIntegerType() || type->isEnumeralType() ||
         type->isRealFloatingType())) {
     return;
@@ -2472,7 +2504,9 @@ void ASTVisitor::PrintScalarValue(clang::VarDecl const* d)
   if (value->isInt()) {
     llvm::SmallString<32> text;
     value->getInt().toString(text, 10);
-    auto kind = type->isBooleanType() ? "bool" : type->isEnumeralType() ? "enum" : "integer";
+    auto kind = type->isBooleanType() ? "bool"
+      : type->isEnumeralType()        ? "enum"
+                                      : "integer";
     this->OS << " initialized_value=\"" << text
              << "\" initialized_value_kind=\"" << kind << "\"";
   } else if (value->isFloat()) {
@@ -2483,8 +2517,8 @@ void ASTVisitor::PrintScalarValue(clang::VarDecl const* d)
       bits.toStringUnsigned(hex, 16);
       this->OS << " initialized_float_format=\"" << format
                << "\" initialized_float_bits=\""
-               << std::string(bits.getBitWidth() / 4 - hex.size(), '0')
-               << hex << "\"";
+               << std::string(bits.getBitWidth() / 4 - hex.size(), '0') << hex
+               << "\"";
     }
   }
 }
@@ -2889,7 +2923,8 @@ void ASTVisitor::PrintFriendTemplates(clang::CXXRecordDecl const* d)
     auto const* target = clang::dyn_cast_or_null<clang::ClassTemplateDecl>(
       grant->getFriendDecl());
     if (target) {
-      if (DumpId id = this->AddDeclDumpNode(target->getCanonicalDecl(), false)) {
+      if (DumpId id =
+            this->AddDeclDumpNode(target->getCanonicalDecl(), false)) {
         ids.insert(id);
       } else {
         return;
@@ -2908,7 +2943,9 @@ void ASTVisitor::PrintFriendTemplates(clang::CXXRecordDecl const* d)
 void ASTVisitor::OutputDependentRecord(clang::CXXRecordDecl const* d,
                                        std::string const& indent)
 {
-  char const* kind = d->isUnion() ? "union" : d->isClass() ? "class" : "struct";
+  char const* kind = d->isUnion() ? "union"
+    : d->isClass()                ? "class"
+                                  : "struct";
   this->OS << indent << "<Definition kind=\"" << kind << "\"";
   this->PrintFriendTemplates(d);
   this->OS << ">\n";
@@ -3094,16 +3131,17 @@ void ASTVisitor::OutputFunctionHelper(clang::FunctionDecl const* d,
   this->PrintLocationAttribute(d);
 
   if (this->Opts.Interface && !d->isDependentContext()) {
-    this->PrintSymbolAttributes(
-      d->getMostRecentDecl(), d->getLanguageLinkage(),
-      !clang::isa<clang::CXXConstructorDecl>(d) &&
-        !clang::isa<clang::CXXDestructorDecl>(d));
+    this->PrintSymbolAttributes(d->getMostRecentDecl(),
+                                d->getLanguageLinkage(),
+                                !clang::isa<clang::CXXConstructorDecl>(d) &&
+                                  !clang::isa<clang::CXXDestructorDecl>(d));
   }
   if (this->Opts.SourceContracts) {
     this->PrintExplicitCondition(d);
 #if LLVM_VERSION_MAJOR >= 10
 #  if LLVM_VERSION_MAJOR >= 21
-    this->PrintExpressionAttribute("requires", d->getTrailingRequiresClause().ConstraintExpr);
+    this->PrintExpressionAttribute(
+      "requires", d->getTrailingRequiresClause().ConstraintExpr);
 #  else
     this->PrintExpressionAttribute("requires", d->getTrailingRequiresClause());
 #  endif
@@ -3634,7 +3672,8 @@ void ASTVisitor::OutputDeductionGuide(
            << " type_spelling=\""
            << encodeXML(type.getAsString(this->PrintingPolicy))
            << "\" canonical_type=\""
-           << encodeXML(type.getCanonicalType().getAsString(this->PrintingPolicy))
+           << encodeXML(
+                type.getCanonicalType().getAsString(this->PrintingPolicy))
            << "\"";
   if (guide->isExplicit()) {
     this->OS << " explicit=\"1\"";
@@ -3645,17 +3684,19 @@ void ASTVisitor::OutputDeductionGuide(
     this->OutputTemplateParameters(params);
   }
   this->OutputTemplateArguments(guide, "    ");
-#if LLVM_VERSION_MAJOR >= 10
+#  if LLVM_VERSION_MAJOR >= 10
   if (params) {
-    this->OutputConstraint(params->getRequiresClause(), "    ", "template-head");
+    this->OutputConstraint(params->getRequiresClause(), "    ",
+                           "template-head");
   }
-#  if LLVM_VERSION_MAJOR >= 21
+#    if LLVM_VERSION_MAJOR >= 21
   this->OutputConstraint(guide->getTrailingRequiresClause().ConstraintExpr,
                          "    ", "trailing");
-#  else
-  this->OutputConstraint(guide->getTrailingRequiresClause(), "    ", "trailing");
+#    else
+  this->OutputConstraint(guide->getTrailingRequiresClause(), "    ",
+                         "trailing");
+#    endif
 #  endif
-#endif
   this->OS << "  </DeductionGuide>\n";
 }
 #endif
@@ -3766,8 +3807,10 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
         if (method->isStatic()) {
           this->OS << " static=\"1\"";
         }
-        auto const* constructor = clang::dyn_cast<clang::CXXConstructorDecl>(method);
-        auto const* conversion = clang::dyn_cast<clang::CXXConversionDecl>(method);
+        auto const* constructor =
+          clang::dyn_cast<clang::CXXConstructorDecl>(method);
+        auto const* conversion =
+          clang::dyn_cast<clang::CXXConversionDecl>(method);
         if ((constructor && constructor->isExplicit()) ||
             (conversion && conversion->isExplicit())) {
           this->OS << " explicit=\"1\"";
@@ -3777,8 +3820,8 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
         }
         this->OS << ">\n";
         if (memberTemplate) {
-          this->OutputTemplateParameters(memberTemplate->getTemplateParameters(),
-                                         "      ");
+          this->OutputTemplateParameters(
+            memberTemplate->getTemplateParameters(), "      ");
         }
         this->OutputTemplateArguments(method, "      ");
 #if LLVM_VERSION_MAJOR >= 10
@@ -3789,11 +3832,12 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
               "      ", "template-head");
           }
 #  if LLVM_VERSION_MAJOR >= 21
-          this->OutputConstraint(method->getTrailingRequiresClause().ConstraintExpr,
-                                 "      ", "trailing");
+          this->OutputConstraint(
+            method->getTrailingRequiresClause().ConstraintExpr, "      ",
+            "trailing");
 #  else
-          this->OutputConstraint(method->getTrailingRequiresClause(),
-                                 "      ", "trailing");
+          this->OutputConstraint(method->getTrailingRequiresClause(), "      ",
+                                 "trailing");
 #  endif
         }
 #endif
@@ -3802,13 +3846,16 @@ void ASTVisitor::OutputTemplate(clang::TemplateDecl const* d,
     }
   }
 #if LLVM_VERSION_MAJOR >= 10
-  this->OutputConstraint(d->getTemplateParameters()->getRequiresClause(), "    ");
+  this->OutputConstraint(d->getTemplateParameters()->getRequiresClause(),
+                         "    ");
   if (fn) {
 #  if LLVM_VERSION_MAJOR >= 21
     this->OutputConstraint(
-      fn->getTemplatedDecl()->getTrailingRequiresClause().ConstraintExpr, "    ");
+      fn->getTemplatedDecl()->getTrailingRequiresClause().ConstraintExpr,
+      "    ");
 #  else
-    this->OutputConstraint(fn->getTemplatedDecl()->getTrailingRequiresClause(), "    ");
+    this->OutputConstraint(fn->getTemplatedDecl()->getTrailingRequiresClause(),
+                           "    ");
 #  endif
   }
   if (auto const* conceptDecl = clang::dyn_cast<clang::ConceptDecl>(d)) {
@@ -3850,10 +3897,12 @@ void ASTVisitor::OutputNamespaceDecl(clang::NamespaceDecl const* d,
 void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
 {
   auto* context = this->CI.getASTContext().getVTableContext();
-  if (auto* microsoft = clang::dyn_cast<clang::MicrosoftVTableContext>(context)) {
+  if (auto* microsoft =
+        clang::dyn_cast<clang::MicrosoftVTableContext>(context)) {
     unsigned table = 0;
     for (auto const& ptr : microsoft->getVFPtrOffsets(d)) {
-      auto const& layout = microsoft->getVFTableLayout(d, ptr->FullOffsetInMDC);
+      auto const& layout =
+        microsoft->getVFTableLayout(d, ptr->FullOffsetInMDC);
       auto components = layout.vtable_components();
       unsigned addressPoint = !components.empty() &&
         components.front().getKind() == clang::VTableComponent::CK_RTTI;
@@ -3866,7 +3915,8 @@ void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
         this->OS << " type=\"_" << id << "\"";
       }
       this->OS << "/>\n";
-      this->OutputVTableSlots(layout, 0, components.size(), addressPoint, true);
+      this->OutputVTableSlots(layout, 0, components.size(), addressPoint,
+                              true);
       this->OS << "    </VTable>\n";
     }
     return;
@@ -3876,8 +3926,8 @@ void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
   auto const& layout = itanium->getVTableLayout(d);
 
   // Clang stores address points in a hash map. Sort before assigning XML IDs.
-  using Point = std::tuple<unsigned, int64_t, unsigned,
-                           clang::CXXRecordDecl const*>;
+  using Point =
+    std::tuple<unsigned, int64_t, unsigned, clang::CXXRecordDecl const*>;
   std::vector<Point> points;
   for (auto const& entry : layout.getAddressPoints()) {
     auto const* base = entry.first.getBase();
@@ -3898,7 +3948,8 @@ void ASTVisitor::OutputVTables(clang::CXXRecordDecl const* d)
     while (point != points.end() && std::get<0>(*point) == table) {
       this->OS << "      <AddressPoint offset=\"" << std::get<1>(*point)
                << "\"";
-      if (DumpId id = this->AddDeclDumpNode(std::get<3>(*point), false, true)) {
+      if (DumpId id =
+            this->AddDeclDumpNode(std::get<3>(*point), false, true)) {
         this->OS << " type=\"_" << id << "\"";
       }
       this->OS << "/>\n";
@@ -3916,11 +3967,10 @@ void ASTVisitor::OutputVTableSlots(clang::VTableLayout const& layout,
 {
   using Component = clang::VTableComponent;
   auto thunks = layout.vtable_thunks();
-  auto thunk = std::lower_bound(
-    thunks.begin(), thunks.end(), start,
-    [](clang::VTableLayout::VTableThunkTy const& entry, size_t idx) {
-      return entry.first < idx;
-    });
+  auto thunk =
+    std::lower_bound(thunks.begin(), thunks.end(), start,
+                     [](clang::VTableLayout::VTableThunkTy const& entry,
+                        size_t idx) { return entry.first < idx; });
   for (size_t i = 0; i < count; ++i) {
     size_t index = start + i;
     auto const& component = layout.vtable_components()[index];
@@ -3954,9 +4004,9 @@ void ASTVisitor::OutputVTableSlots(clang::VTableLayout const& layout,
       case Component::CK_UnusedFunctionPointer: {
         auto kind = component.getKind();
         this->OS << (kind == Component::CK_FunctionPointer ? "function"
-                     : kind == Component::CK_CompleteDtorPointer
+                       : kind == Component::CK_CompleteDtorPointer
                        ? "complete-destructor"
-                     : kind == Component::CK_DeletingDtorPointer
+                       : kind == Component::CK_DeletingDtorPointer
                        ? "deleting-destructor"
                        : "unused-function")
                  << "\"";
@@ -4404,7 +4454,8 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
     ? clang::dyn_cast<clang::VarTemplatePartialSpecializationDecl>(spec)
     : nullptr;
   if (partial) {
-    if (DumpId id = this->AddDeclDumpNode(spec->getSpecializedTemplate(), true)) {
+    if (DumpId id =
+          this->AddDeclDumpNode(spec->getSpecializedTemplate(), true)) {
       this->OS << " template=\"_" << id << "\"";
     }
     this->OS << " partial=\"1\"";
@@ -4443,7 +4494,8 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
     if (unsigned align = getExplicitAlignment(d)) {
       this->OS << " align=\"" << align << "\"";
     }
-#if LLVM_VERSION_MAJOR > 3 || LLVM_VERSION_MAJOR == 3 && LLVM_VERSION_MINOR >= 9
+#if LLVM_VERSION_MAJOR > 3 ||                                                 \
+  LLVM_VERSION_MAJOR == 3 && LLVM_VERSION_MINOR >= 9
     if (d->getMostRecentDecl()->isInline()) {
       this->OS << " inline=\"1\"";
     }
@@ -4453,7 +4505,8 @@ void ASTVisitor::OutputVarDecl(clang::VarDecl const* d, DumpNode const* dn)
   if (this->Opts.Interface && !partial &&
       !d->getDeclContext()->isDependentContext() &&
       !d->getType()->isDependentType()) {
-    this->PrintSymbolAttributes(d->getMostRecentDecl(), d->getLanguageLinkage());
+    this->PrintSymbolAttributes(d->getMostRecentDecl(),
+                                d->getLanguageLinkage());
   }
   bool const isTranslationUnit =
     clang::isa<clang::TranslationUnitDecl>(d->getDeclContext());
@@ -4668,7 +4721,7 @@ void ASTVisitor::OutputAtomicType(clang::AtomicType const* t,
 
 #if LLVM_VERSION_MAJOR >= 19
 void ASTVisitor::OutputPackIndexingType(clang::PackIndexingType const* t,
-                                       DumpNode const* dn)
+                                        DumpNode const* dn)
 {
   if (!this->Opts.CastXml) {
     this->OutputUnimplementedType(t, dn);
@@ -4782,8 +4835,8 @@ void ASTVisitor::OutputRValueReferenceType(clang::RValueReferenceType const* t,
   this->OS << "/>\n";
 }
 
-bool ASTVisitor::CanMeasureMemberPointer(
-  clang::MemberPointerType const* t, clang::Type const* classType) const
+bool ASTVisitor::CanMeasureMemberPointer(clang::MemberPointerType const* t,
+                                         clang::Type const* classType) const
 {
   auto const* record = classType->getAsCXXRecordDecl();
   if (!record || t->isDependentType() || classType->isIncompleteType() ||
@@ -4992,10 +5045,11 @@ void ASTVisitor::HandleTranslationUnit(clang::TranslationUnitDecl const* tu)
     if (this->CTX.getLangOpts().CPlusPlus20) {
       auto const* module = this->CTX.getCurrentNamedModule();
       if (module) {
-        this->OS << "  <ModuleUnit name=\"" << encodeXML(module->getFullModuleName())
-                 << "\"";
+        this->OS << "  <ModuleUnit name=\""
+                 << encodeXML(module->getFullModuleName()) << "\"";
         auto kind = module->isModulePartition()
-          ? (module->isModuleInterfaceUnit() ? "interface-partition" : "implementation-partition")
+          ? (module->isModuleInterfaceUnit() ? "interface-partition"
+                                             : "implementation-partition")
           : (module->isModuleInterfaceUnit() ? "interface" : "implementation");
         this->OS << " kind=\"" << kind << "\"/>\n";
       }
