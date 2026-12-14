@@ -1,25 +1,74 @@
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6"/>
   <Typedef id="_3" name="Selected" type="_7" context="_1" location="f1:7" file="f1" line="7"/>
-([^
-]*
-)*  <Typedef id="_4" name="Primary" type="_8" context="_1" location="f1:8" file="f1" line="8"/>
-([^
-]*
-)*  <Typedef id="_5" name="Explicit" type="_9" context="_1" location="f1:9" file="f1" line="9"/>
-([^
-]*
-)*  <Struct id="_7" name="Box&lt;int \*&gt;" template="_10" instantiation="implicit" canonical_name="Box&lt;int \*&gt;" selected_partial="_11" context="_2" location="f1:2" file="f1" line="2" trivially_copyable="1" members="[^"]+" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
-([^
-]*
-)*  <Struct id="_8" name="Box&lt;int&gt;" template="_10" instantiation="implicit" canonical_name="Box&lt;int&gt;" context="_2" location="f1:1" file="f1" line="1" trivially_copyable="1" members="[^"]+" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
-([^
-]*
-)*  <Struct id="_9" name="Box&lt;char&gt;" template="_10" instantiation="explicit-specialization" canonical_name="Box&lt;char&gt;" written_name="Box&lt;char&gt;" context="_2" location="f1:4" file="f1" line="4" trivially_copyable="1" members="[^"]+" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
-([^
-]*
-)*  <ClassTemplatePartialSpecialization id="_11" template="_10" context="_2" location="f1:2" file="f1" line="2">
-([^
-]*
-)*    <TemplateArgument spelling="T \*"/>
-([^
-]*
-)*  </ClassTemplatePartialSpecialization>
+  <Typedef id="_4" name="Primary" type="_8" context="_1" location="f1:8" file="f1" line="8"/>
+  <Typedef id="_5" name="Explicit" type="_9" context="_1" location="f1:9" file="f1" line="9"/>
+  <Unimplemented id="_6" kind="StaticAssert"/>
+  <Struct id="_7" name="Box&lt;int \*&gt;" template="_10" instantiation="implicit" canonical_name="Box&lt;int \*&gt;" selected_partial="_11" context="_2" location="f1:2" file="f1" line="2" trivially_copyable="1" members="_12 _13 _14 _15 _16 _17" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Struct id="_8" name="Box&lt;int&gt;" template="_10" instantiation="implicit" canonical_name="Box&lt;int&gt;" context="_2" location="f1:1" file="f1" line="1" trivially_copyable="1" members="_18 _19 _20 _21 _22 _23" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Struct id="_9" name="Box&lt;char&gt;" template="_10" instantiation="explicit-specialization" canonical_name="Box&lt;char&gt;" written_name="Box&lt;char&gt;" context="_2" location="f1:4" file="f1" line="4" trivially_copyable="1" members="_24 _25 _26 _27 _28 _29" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <ClassTemplate id="_10" name="Box" context="_2" location="f1:1" file="f1" line="1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+  </ClassTemplate>
+  <ClassTemplatePartialSpecialization id="_11" template="_10" context="_2" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <TemplateArgument spelling="T \*"/>
+  </ClassTemplatePartialSpecialization>
+  <Constructor id="_12" name="Box" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Constructor id="_13" name="Box" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_30" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_14" name="=" returns="_31" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_30" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Constructor id="_15" name="Box" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_32" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_16" name="=" returns="_31" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_32" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_17" name="Box" context="_7" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Constructor id="_18" name="Box" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1"/>
+  <Constructor id="_19" name="Box" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1">
+    <Argument type="_33" location="f1:1" file="f1" line="1"/>
+  </Constructor>
+  <OperatorMethod id="_20" name="=" returns="_34" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_33" location="f1:1" file="f1" line="1"/>
+  </OperatorMethod>
+  <Constructor id="_21" name="Box" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1">
+    <Argument type="_35" location="f1:1" file="f1" line="1"/>
+  </Constructor>
+  <OperatorMethod id="_22" name="=" returns="_34" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_35" location="f1:1" file="f1" line="1"/>
+  </OperatorMethod>
+  <Destructor id="_23" name="Box" context="_8" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1"/>
+  <Constructor id="_24" name="Box" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1"/>
+  <Constructor id="_25" name="Box" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1">
+    <Argument type="_36" location="f1:4" file="f1" line="4"/>
+  </Constructor>
+  <OperatorMethod id="_26" name="=" returns="_37" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_36" location="f1:4" file="f1" line="4"/>
+  </OperatorMethod>
+  <Constructor id="_27" name="Box" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1">
+    <Argument type="_38" location="f1:4" file="f1" line="4"/>
+  </Constructor>
+  <OperatorMethod id="_28" name="=" returns="_37" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_38" location="f1:4" file="f1" line="4"/>
+  </OperatorMethod>
+  <Destructor id="_29" name="Box" context="_9" access="public" location="f1:4" file="f1" line="4" inline="1" artificial="1"/>
+  <ReferenceType id="_30" type="_7c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_7c" type="_7" const="1"/>
+  <ReferenceType id="_31" type="_7" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_32" type="_7" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_33" type="_8c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_8c" type="_8" const="1"/>
+  <ReferenceType id="_34" type="_8" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_35" type="_8" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_36" type="_9c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_9c" type="_9" const="1"/>
+  <ReferenceType id="_37" type="_9" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_38" type="_9" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Template-partial-selected.cxx"/>
+</CastXML>$

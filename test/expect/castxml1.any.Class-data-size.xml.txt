@@ -1,1 +1,50 @@
-<Struct id="_1" name="start" [^>]* size="64" align="32" dsize="48">.*<Field id="_3" name="extra" [^>]* offset="40"/>.*<Struct id="_10" name="Base" [^>]* size="64" align="32" dsize="40"/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Struct id="_1" name="start" context="_2" location="f1:8" file="f1" line="8" trivially_copyable="1" members="_3 _4 _5 _6 _7 _8 _9" bases="_10" size="64" align="32" dsize="48">
+    <Base type="_10" access="public" virtual="0" offset="0"/>
+  </Struct>
+  <Field id="_3" name="extra" type="_11" context="_1" access="public" location="f1:10" file="f1" line="10" offset="40"/>
+  <Constructor id="_4" name="start" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1"/>
+  <Constructor id="_5" name="start" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1">
+    <Argument type="_12" location="f1:8" file="f1" line="8"/>
+  </Constructor>
+  <OperatorMethod id="_6" name="=" returns="_13" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_12" location="f1:8" file="f1" line="8"/>
+  </OperatorMethod>
+  <Constructor id="_7" name="start" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1">
+    <Argument type="_14" location="f1:8" file="f1" line="8"/>
+  </Constructor>
+  <OperatorMethod id="_8" name="=" returns="_13" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_14" location="f1:8" file="f1" line="8"/>
+  </OperatorMethod>
+  <Destructor id="_9" name="start" context="_1" access="public" location="f1:8" file="f1" line="8" inline="1" artificial="1"/>
+  <Struct id="_10" name="Base" context="_2" location="f1:1" file="f1" line="1" trivially_copyable="1" members="_15 _16 _17 _18 _19 _20 _21 _22" size="64" align="32" dsize="40"/>
+  <FundamentalType id="_11" name="char" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_12" type="_1c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_1c" type="_1" const="1"/>
+  <ReferenceType id="_13" type="_1" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_14" type="_1" size="[0-9]+" align="[0-9]+"/>
+  <Constructor id="_15" name="Base" context="_10" access="public" location="f1:3" file="f1" line="3"/>
+  <Field id="_16" name="i" type="_23" context="_10" access="public" location="f1:4" file="f1" line="4" offset="0"/>
+  <Field id="_17" name="c" type="_11" context="_10" access="public" location="f1:5" file="f1" line="5" offset="[0-9]+"/>
+  <Constructor id="_18" name="Base" context="_10" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1">
+    <Argument type="_24" location="f1:1" file="f1" line="1"/>
+  </Constructor>
+  <OperatorMethod id="_19" name="=" returns="_25" context="_10" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_24" location="f1:1" file="f1" line="1"/>
+  </OperatorMethod>
+  <Constructor id="_20" name="Base" context="_10" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1">
+    <Argument type="_26" location="f1:1" file="f1" line="1"/>
+  </Constructor>
+  <OperatorMethod id="_21" name="=" returns="_25" context="_10" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_26" location="f1:1" file="f1" line="1"/>
+  </OperatorMethod>
+  <Destructor id="_22" name="Base" context="_10" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1"/>
+  <FundamentalType id="_23" name="int" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_24" type="_10c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_10c" type="_10" const="1"/>
+  <ReferenceType id="_25" type="_10" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_26" type="_10" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Class-data-size.cxx"/>
+</CastXML>$

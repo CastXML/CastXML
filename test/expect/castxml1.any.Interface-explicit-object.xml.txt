@@ -1,6 +1,32 @@
-  <Method[^>]* name="get"[^>]*>
-    <Argument explicit_object="1" name="self" type="_[0-9]+"[^>]*/>
-([^
-]*
-)*  <Method[^>]* name="peer"[^>]*>
-    <Argument name="self" type="_[0-9]+"[^>]*/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3"/>
+  <Struct id="_3" name="Receiver" context="_1" location="f1:2" file="f1" line="2" trivially_copyable="1" members="_4 _5 _6 _7 _8 _9 _10 _11" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Method id="_4" name="get" returns="_12" context="_3" access="public" location="f1:4" file="f1" line="4" mangled="[^"]+">
+    <Argument explicit_object="1" name="self" type="_13" location="f1:4" file="f1" line="4"/>
+  </Method>
+  <Method id="_5" name="peer" returns="_12" context="_3" access="public" location="f1:5" file="f1" line="5" static="1" mangled="[^"]+">
+    <Argument name="self" type="_13" location="f1:5" file="f1" line="5"/>
+  </Method>
+  <Constructor id="_6" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Constructor id="_7" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_13" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_8" name="=" returns="_14" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_13" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Constructor id="_9" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_15" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_10" name="=" returns="_14" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_15" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_11" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <FundamentalType id="_12" name="int" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_13" type="_3c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_3c" type="_3" const="1"/>
+  <ReferenceType id="_14" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_15" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Interface-explicit-object.cxx"/>
+</CastXML>$

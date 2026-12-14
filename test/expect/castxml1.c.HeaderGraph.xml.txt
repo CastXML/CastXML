@@ -1,6 +1,12 @@
+^<\?xml version="1.0"\?>
 <CastXML format="[^"]+" header_graph="1">
-  <Function[^>]* name="start"[^>]*/>
-  <FunctionBody function="_[0-9]+" location="f[0-9]+:[0-9]+"[^>]*>
-    <Call kind="direct" target="_[0-9]+"/>
-    <Reference target="_[0-9]+"/>
+  <Function id="_1" name="start" returns="_2" context="_3" location="f1:2" file="f1" line="2"/>
+  <FunctionBody function="_1" location="f1:2" file="f1" line="2">
+    <Call kind="direct" target="_4"/>
+    <Reference target="_4"/>
   </FunctionBody>
+  <FundamentalType id="_2" name="int" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_3" name="::"/>
+  <Function id="_4" name="helper" returns="_2" context="_3" location="f1:1" file="f1" line="1"/>
+  <File id="f1" name=".*/test/input/HeaderGraph.c"/>
+</CastXML>$

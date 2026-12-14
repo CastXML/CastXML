@@ -1,19 +1,44 @@
-  <Class[^>]* call_operator="_[0-9]+"[^>]*>
-([^
-]*
-)*  <Typedef[^>]* name="Callback"[^>]*>
-([^
-]*
-)*  <Class[^>]* call_operator="_[0-9]+"[^>]*>
-([^
-]*
-)*  <Typedef[^>]* name="Constrained"[^>]*>
-([^
-]*
-)*    <Argument explicit_object="1"[^>]*/>
-([^
-]*
-)*    <Argument type_spelling="[^"]+" explicit_object="1"[^>]*/>
-([^
-]*
-)*    <Constraint expression="HasA&lt;T&gt;"[^>]*/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7 _8"/>
+  <Struct id="_3" name="Receiver" context="_1" location="f1:2" file="f1" line="2" trivially_copyable="1" members="_9 _10 _11 _12 _13 _14" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Class id="_4" call_operator="_15" context="_1" location="f1:3" file="f1" line="3" trivially_copyable="1" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Typedef id="_5" name="Callback" type="_4" context="_1" location="f1:3" file="f1" line="3"/>
+  <Concept id="_6" name="HasA" context="_1" location="f1:4" file="f1" line="4">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Constraint expression="requires { typename T::A; }"/>
+  </Concept>
+  <Class id="_7" call_operator="_16" context="_1" location="f1:5" file="f1" line="5" trivially_copyable="1" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Typedef id="_8" name="Constrained" type="_7" context="_1" location="f1:5" file="f1" line="5"/>
+  <Constructor id="_9" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Constructor id="_10" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_17" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_11" name="=" returns="_18" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_17" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Constructor id="_12" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_19" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_13" name="=" returns="_18" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_19" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_14" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <ReferenceType id="_17" type="_3c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_3c" type="_3" const="1"/>
+  <ReferenceType id="_18" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_19" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <OperatorMethod id="_15" name="\(\)" returns="_20" context="_4" access="public" location="f1:3" file="f1" line="3" constexpr="1" inline="1">
+    <Argument explicit_object="1" type="_17" location="f1:3" file="f1" line="3"/>
+    <Argument name="n" type="_20" location="f1:3" file="f1" line="3"/>
+  </OperatorMethod>
+  <FunctionTemplate id="_16" name="operator\(\)" context="_7" access="public" location="f1:5" file="f1" line="5" type_spelling="auto \(T &amp;&amp;, int\) -&gt; int" canonical_type="int \(type-parameter-0-0 &amp;&amp;, int\)" constexpr="1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T &amp;&amp;" explicit_object="1"/>
+    <Argument type_spelling="int" type="_20"/>
+    <Constraint expression="HasA&lt;T&gt;" concepts="_6"/>
+  </FunctionTemplate>
+  <FundamentalType id="_20" name="int" size="[0-9]+" align="[0-9]+"/>
+  <File id="f1" name=".*/test/input/Interface-lambda.cxx"/>
+</CastXML>$

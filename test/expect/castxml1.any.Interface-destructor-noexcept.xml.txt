@@ -1,4 +1,43 @@
-  <Destructor[^>]* name="NonThrowing"[^>]* effective_noexcept="1"[^>]*/>
-([^
-]*
-)*  <Destructor[^>]* name="Throwing"[^>]* effective_noexcept="0"[^>]*/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5"/>
+  <Struct id="_3" name="ThrowingMember" context="_1" location="f1:2" file="f1" line="2" trivially_copyable="0" aggregate="1" members="_6 _7 _8 _9" size="[0-9]+" align="[0-9]+" dsize="0"/>
+  <Struct id="_4" name="NonThrowing" context="_1" location="f1:7" file="f1" line="7" trivially_copyable="0" aggregate="1" members="_10 _11 _12 _13" size="[0-9]+" align="[0-9]+" dsize="0"/>
+  <Struct id="_5" name="Throwing" context="_1" location="f1:12" file="f1" line="12" trivially_copyable="0" aggregate="1" members="_14 _15 _16 _17 _18" size="[0-9]+" align="[0-9]+"/>
+  <Destructor id="_6" name="ThrowingMember" context="_3" access="public" location="f1:4" file="f1" line="4" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" calling_convention="cdecl" effective_noexcept="0"/>
+  <Constructor id="_7" name="ThrowingMember" context="_3" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_19" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <Constructor id="_8" name="ThrowingMember" context="_3" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <OperatorMethod id="_9" name="=" returns="_20" context="_3" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_19" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_10" name="NonThrowing" context="_4" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_11" name="NonThrowing" context="_4" access="public" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_12" name="NonThrowing" context="_4" access="public" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_21" location="f1:7" file="f1" line="7"/>
+  </Constructor>
+  <OperatorMethod id="_13" name="=" returns="_22" context="_4" access="public" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_21" location="f1:7" file="f1" line="7"/>
+  </OperatorMethod>
+  <Field id="_14" name="member" type="_3" context="_5" access="public" location="f1:14" file="f1" line="14" offset="0"/>
+  <Destructor id="_15" name="Throwing" context="_5" access="public" location="f1:15" file="f1" line="15" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" calling_convention="cdecl" effective_noexcept="0"/>
+  <Constructor id="_16" name="Throwing" context="_5" access="public" location="f1:12" file="f1" line="12" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_23" location="f1:12" file="f1" line="12"/>
+  </Constructor>
+  <Constructor id="_17" name="Throwing" context="_5" access="public" location="f1:12" file="f1" line="12" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <OperatorMethod id="_18" name="=" returns="_24" context="_5" access="public" location="f1:12" file="f1" line="12" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_23" location="f1:12" file="f1" line="12"/>
+  </OperatorMethod>
+  <ReferenceType id="_19" type="_3c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_3c" type="_3" const="1"/>
+  <ReferenceType id="_20" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_21" type="_4c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_4c" type="_4" const="1"/>
+  <ReferenceType id="_22" type="_4" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_23" type="_5c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_5c" type="_5" const="1"/>
+  <ReferenceType id="_24" type="_5" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Interface-destructor-noexcept.cxx"/>
+</CastXML>$

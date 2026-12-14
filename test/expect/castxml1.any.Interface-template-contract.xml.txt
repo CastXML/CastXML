@@ -1,13 +1,47 @@
-    <Method[^>]* name="Box"[^>]* explicit_condition="sizeof\(T\) &gt; 4">
-([^
-]*
-)*      <Constraint expression="Wide&lt;T&gt;" position="trailing" concepts="_[0-9]+"/>
-([^
-]*
-)*      <Constraint expression="Wide&lt;U&gt;" position="template-head" concepts="_[0-9]+"/>
-([^
-]*
-)*      <Constraint expression="[^"]+" position="trailing"/>
-([^
-]*
-)*  <Constructor[^>]* name="Concrete"[^>]* explicit_condition="false"[^>]*>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5"/>
+  <Concept id="_3" name="Wide" context="_1" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Constraint expression="sizeof\(T\) &gt; 2"/>
+  </Concept>
+  <ClassTemplate id="_4" name="Box" context="_1" location="f1:4" file="f1" line="4">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Method name="Box" kind="constructor" access="public" type_spelling="void \(T\)" explicit_condition="sizeof\(T\) &gt; 4">
+      <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    </Method>
+    <Method name="run" access="public" type_spelling="void \(\)">
+      <Constraint expression="Wide&lt;T&gt;" position="trailing" concepts="_3"/>
+    </Method>
+    <Method name="run" access="public" type_spelling="void \(U\)">
+      <TemplateParameter kind="type" name="U" declaration="class U"/>
+      <Argument type_spelling="U" parameter_depth="1" parameter_index="0"/>
+      <Constraint expression="Wide&lt;U&gt;" position="template-head" concepts="_3"/>
+      <Constraint expression="\(sizeof\(U\) &gt;= sizeof\(T\)\)" position="trailing"/>
+    </Method>
+  </ClassTemplate>
+  <Struct id="_5" name="Concrete" context="_1" location="f1:12" file="f1" line="12" trivially_copyable="1" members="_6 _7 _8 _9 _10 _11" size="[0-9]+" align="[0-9]+" dsize="0"/>
+  <Constructor id="_6" name="Concrete" context="_5" access="public" location="f1:14" file="f1" line="14" explicit_condition="false">
+    <Argument type="_12" location="f1:14" file="f1" line="14"/>
+  </Constructor>
+  <Constructor id="_7" name="Concrete" context="_5" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1">
+    <Argument type="_13" location="f1:12" file="f1" line="12"/>
+  </Constructor>
+  <OperatorMethod id="_8" name="=" returns="_14" context="_5" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_13" location="f1:12" file="f1" line="12"/>
+  </OperatorMethod>
+  <Constructor id="_9" name="Concrete" context="_5" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1">
+    <Argument type="_15" location="f1:12" file="f1" line="12"/>
+  </Constructor>
+  <OperatorMethod id="_10" name="=" returns="_14" context="_5" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_15" location="f1:12" file="f1" line="12"/>
+  </OperatorMethod>
+  <Destructor id="_11" name="Concrete" context="_5" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1"/>
+  <FundamentalType id="_12" name="int" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_13" type="_5c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_5c" type="_5" const="1"/>
+  <ReferenceType id="_14" type="_5" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_15" type="_5" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Interface-template-contract.cxx"/>
+</CastXML>$

@@ -1,30 +1,123 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
-([^
-]*
-)*  <Function[^>]* name="version"[^>]* language_linkage="C"[^>]* visibility="default"[^>]* asm_label="public_v2"[^>]* symbol="public_v2"[^>]*>
-([^
-]*
-)*  <Variable[^>]* name="data"[^>]* language_linkage="C"[^>]* visibility="default"[^>]* asm_label="public_data"[^>]* symbol="public_data"[^>]*>
-([^
-]*
-)*  <Function[^>]* name="private_symbol"[^>]* language_linkage="C\+\+"[^>]* visibility="hidden"[^>]*>
-([^
-]*
-)*  <Struct[^>]* name="Aggregate"[^>]* aggregate="1"[^>]* size="32"[^>]* align="32"[^>]*>
-([^
-]*
-)*  <Struct[^>]* name="NonAggregate"[^>]* aggregate="0"[^>]* size="32"[^>]* align="32"[^>]*>
-([^
-]*
-)*  <OffsetType[^>]* size="32" align="32"[^>]*>
-  <PointerType[^>]* size="64" align="64"[^>]*>
-([^
-]*
-)*  <OffsetType id="_[0-9]+" basetype="_[0-9]+" type="_[0-9]+"/>
-([^
-]*
-)*  <Constructor[^>]* name="NotNothrow"[^>]* language_linkage="C\+\+"[^>]* visibility="default"[^>]* symbol_variants="[^" ]+[^"]*"[^>]* effective_noexcept="0"[^>]*>
-([^
-]*
-)*  <FunctionType[^>]* calling_convention="sysv_abi"[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7 _8 _9 _10 _11 _12 _13 _14 _15"/>
+  <Function id="_3" name="version" returns="_16" context="_1" location="f1:8" file="f1" line="8" language_linkage="C" visibility="default" asm_label="public_v2" symbol="public_v2" calling_convention="cdecl"/>
+  <Variable id="_4" name="data" type="_17" context="_1" location="f1:9" file="f1" line="9" language_linkage="C" visibility="default" asm_label="public_data" symbol="public_data" mangled="[^"]+"/>
+  <Function id="_5" name="private_symbol" returns="_18" context="_1" location="f1:10" file="f1" line="10" language_linkage="C\+\+" visibility="hidden" symbol="[^"]+" calling_convention="cdecl" mangled="[^"]+"/>
+  <Typedef id="_6" name="Callback" type="_19" context="_1" location="f1:15" file="f1" line="15"/>
+  <Struct id="_7" name="Receiver" context="_1" location="f1:16" file="f1" line="16" trivially_copyable="1" aggregate="1" members="_20 _21 _22 _23 _24 _25" size="[0-9]+" align="[0-9]+" dsize="0"/>
+  <Typedef id="_8" name="DataPointer" type="_26" context="_1" location="f1:17" file="f1" line="17"/>
+  <Typedef id="_9" name="MethodPointer" type="_27" context="_1" location="f1:18" file="f1" line="18"/>
+  <Struct id="_10" name="Forward" context="_1" location="f1:19" file="f1" line="19" incomplete="1"/>
+  <Typedef id="_11" name="ForwardPointer" type="_28" context="_1" location="f1:20" file="f1" line="20"/>
+  <Struct id="_12" name="Member" context="_1" location="f1:22" file="f1" line="22" trivially_copyable="1" aggregate="0" members="_29 _30 _31 _32 _33 _34" size="[0-9]+" align="[0-9]+" dsize="0"/>
+  <Struct id="_13" name="NotNothrow" context="_1" location="f1:23" file="f1" line="23" trivially_copyable="1" aggregate="1" members="_35 _36 _37 _38 _39 _40 _41" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_14" name="Aggregate" context="_1" location="f1:24" file="f1" line="24" trivially_copyable="1" aggregate="1" members="_42 _43 _44 _45 _46 _47 _48" size="32" align="32"/>
+  <Struct id="_15" name="NonAggregate" context="_1" location="f1:25" file="f1" line="25" trivially_copyable="1" aggregate="0" members="_49 _50 _51 _52 _53 _54 _55" size="32" align="32"/>
+  <FundamentalType id="_16" name="long int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_17" name="int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_18" name="void" size="[0-9]+" align="[0-9]+"/>
+  <PointerType id="_19" type="_56" size="[0-9]+" align="[0-9]+"/>
+  <Constructor id="_20" name="Receiver" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_21" name="Receiver" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_57" location="f1:16" file="f1" line="16"/>
+  </Constructor>
+  <OperatorMethod id="_22" name="=" returns="_58" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_57" location="f1:16" file="f1" line="16"/>
+  </OperatorMethod>
+  <Constructor id="_23" name="Receiver" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_59" location="f1:16" file="f1" line="16"/>
+  </Constructor>
+  <OperatorMethod id="_24" name="=" returns="_58" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_59" location="f1:16" file="f1" line="16"/>
+  </OperatorMethod>
+  <Destructor id="_25" name="Receiver" context="_7" access="public" location="f1:16" file="f1" line="16" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <OffsetType id="_26" basetype="_7" type="_17" size="32" align="32"/>
+  <PointerType id="_27" type="_60" size="64" align="64"/>
+  <OffsetType id="_28" basetype="_10" type="_17"/>
+  <Constructor id="_29" name="Member" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" calling_convention="cdecl"/>
+  <Constructor id="_30" name="Member" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_61" location="f1:22" file="f1" line="22"/>
+  </Constructor>
+  <OperatorMethod id="_31" name="=" returns="_62" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_61" location="f1:22" file="f1" line="22"/>
+  </OperatorMethod>
+  <Constructor id="_32" name="Member" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_63" location="f1:22" file="f1" line="22"/>
+  </Constructor>
+  <OperatorMethod id="_33" name="=" returns="_62" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_63" location="f1:22" file="f1" line="22"/>
+  </OperatorMethod>
+  <Destructor id="_34" name="Member" context="_12" access="public" location="f1:22" file="f1" line="22" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Field id="_35" name="member" type="_12" context="_13" access="public" location="f1:23" file="f1" line="23" offset="0"/>
+  <Constructor id="_36" name="NotNothrow" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="0"/>
+  <Constructor id="_37" name="NotNothrow" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_64" location="f1:23" file="f1" line="23"/>
+  </Constructor>
+  <OperatorMethod id="_38" name="=" returns="_65" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_64" location="f1:23" file="f1" line="23"/>
+  </OperatorMethod>
+  <Constructor id="_39" name="NotNothrow" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_66" location="f1:23" file="f1" line="23"/>
+  </Constructor>
+  <OperatorMethod id="_40" name="=" returns="_65" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_66" location="f1:23" file="f1" line="23"/>
+  </OperatorMethod>
+  <Destructor id="_41" name="NotNothrow" context="_13" access="public" location="f1:23" file="f1" line="23" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Field id="_42" name="value" type="_17" context="_14" access="public" location="f1:24" file="f1" line="24" offset="0"/>
+  <Constructor id="_43" name="Aggregate" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_44" name="Aggregate" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_67" location="f1:24" file="f1" line="24"/>
+  </Constructor>
+  <OperatorMethod id="_45" name="=" returns="_68" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_67" location="f1:24" file="f1" line="24"/>
+  </OperatorMethod>
+  <Constructor id="_46" name="Aggregate" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_69" location="f1:24" file="f1" line="24"/>
+  </Constructor>
+  <OperatorMethod id="_47" name="=" returns="_68" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_69" location="f1:24" file="f1" line="24"/>
+  </OperatorMethod>
+  <Destructor id="_48" name="Aggregate" context="_14" access="public" location="f1:24" file="f1" line="24" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Field id="_49" name="value" type="_17" context="_15" access="public" location="f1:25" file="f1" line="25" offset="0"/>
+  <Constructor id="_50" name="NonAggregate" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" calling_convention="cdecl"/>
+  <Constructor id="_51" name="NonAggregate" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_70" location="f1:25" file="f1" line="25"/>
+  </Constructor>
+  <OperatorMethod id="_52" name="=" returns="_71" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_70" location="f1:25" file="f1" line="25"/>
+  </OperatorMethod>
+  <Constructor id="_53" name="NonAggregate" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_72" location="f1:25" file="f1" line="25"/>
+  </Constructor>
+  <OperatorMethod id="_54" name="=" returns="_71" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_72" location="f1:25" file="f1" line="25"/>
+  </OperatorMethod>
+  <Destructor id="_55" name="NonAggregate" context="_15" access="public" location="f1:25" file="f1" line="25" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <ReferenceType id="_57" type="_7c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_7c" type="_7" const="1"/>
+  <ReferenceType id="_58" type="_7" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_59" type="_7" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_61" type="_12c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_12c" type="_12" const="1"/>
+  <ReferenceType id="_62" type="_12" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_63" type="_12" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_64" type="_13c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_13c" type="_13" const="1"/>
+  <ReferenceType id="_65" type="_13" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_66" type="_13" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_67" type="_14c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_14c" type="_14" const="1"/>
+  <ReferenceType id="_68" type="_14" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_69" type="_14" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_70" type="_15c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_15c" type="_15" const="1"/>
+  <ReferenceType id="_71" type="_15" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_72" type="_15" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <FunctionType id="_56" returns="_17" calling_convention="sysv_abi">
+    <Argument type="_17"/>
+  </FunctionType>
+  <MethodType id="_60" basetype="_7" returns="_18" calling_convention="cdecl"/>
+  <File id="f1" name=".*/test/input/Interface.cxx"/>
+</CastXML>$
