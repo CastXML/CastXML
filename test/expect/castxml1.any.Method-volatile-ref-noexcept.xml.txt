@@ -1,4 +1,34 @@
-  <Method id="_[0-9]+" name="call"[^>]* const="1" ref_qualifier="lvalue" volatile="1" noexcept="1"[^>]*>
-([^
-]*
-)*  <MethodType id="_[0-9]+"[^>]* const="1" volatile="1" ref_qualifier="lvalue" noexcept="1"[^>]*>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4"/>
+  <Struct id="_3" name="Receiver" context="_1" location="f1:2" file="f1" line="2" trivially_copyable="1" members="_5 _6 _7 _8 _9 _10 _11" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Typedef id="_4" name="Method" type="_12" context="_1" location="f1:6" file="f1" line="6"/>
+  <Method id="_5" name="call" returns="_13" context="_3" access="public" location="f1:4" file="f1" line="4" const="1" ref_qualifier="lvalue" volatile="1" noexcept="1" mangled="[^"]+">
+    <Argument type="_13" location="f1:4" file="f1" line="4"/>
+  </Method>
+  <Constructor id="_6" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Constructor id="_7" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_14" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_8" name="=" returns="_15" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_14" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Constructor id="_9" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1">
+    <Argument type="_16" location="f1:2" file="f1" line="2"/>
+  </Constructor>
+  <OperatorMethod id="_10" name="=" returns="_15" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_16" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_11" name="Receiver" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <PointerType id="_12" type="_17"/>
+  <FundamentalType id="_13" name="int" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_14" type="_3c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_3c" type="_3" const="1"/>
+  <ReferenceType id="_15" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <RValueReferenceType id="_16" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <MethodType id="_17" basetype="_3" returns="_13" const="1" volatile="1" ref_qualifier="lvalue" noexcept="1">
+    <Argument type="_13"/>
+  </MethodType>
+  <File id="f1" name=".*/test/input/Method-volatile-ref-noexcept.cxx"/>
+</CastXML>$

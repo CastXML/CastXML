@@ -4,6 +4,67 @@
     <Base type="_9" access="public" virtual="0" offset="0"/>
     <Base type="_10" access="public" virtual="0" offset="16"/>
   </Struct>
-([^
-]*
-)*  <Struct id="_22" name="Virtual" context="_2" location="f1:1" file="f1" line="1" members="_28 _31 _32 _33 _34 _35" size="[0-9]+" align="[0-9]+"/>
+  <Field id="_3" name="d" type="_11" context="_1" access="public" location="f1:18" file="f1" line="18" offset="[0-9]+"/>
+  <Method id="_4" name="f" returns="_12" context="_1" access="public" location="f1:19" file="f1" line="19" virtual="1" overrides="_13 _14" mangled="[^"]+" attributes="override"/>
+  <OperatorMethod id="_5" name="=" returns="_15" context="_1" access="public" location="f1:16" file="f1" line="16" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_16" location="f1:16" file="f1" line="16"/>
+  </OperatorMethod>
+  <Destructor id="_6" name="start" context="_1" access="public" location="f1:16" file="f1" line="16" inline="1" artificial="1"/>
+  <Constructor id="_7" name="start" context="_1" access="public" location="f1:16" file="f1" line="16" inline="1" artificial="1"/>
+  <Constructor id="_8" name="start" context="_1" access="public" location="f1:16" file="f1" line="16" inline="1" artificial="1">
+    <Argument type="_16" location="f1:16" file="f1" line="16"/>
+  </Constructor>
+  <Struct id="_9" name="Left" context="_2" location="f1:6" file="f1" line="6" members="_13 _17 _18 _19 _20 _21" bases="_22" size="[0-9]+" align="[0-9]+">
+    <Base type="_22" access="public" virtual="1"/>
+  </Struct>
+  <Struct id="_10" name="Right" context="_2" location="f1:11" file="f1" line="11" members="_14 _23 _24 _25 _26 _27" bases="_22" size="[0-9]+" align="[0-9]+">
+    <Base type="_22" access="public" virtual="1"/>
+  </Struct>
+  <FundamentalType id="_11" name="int" size="[0-9]+" align="[0-9]+"/>
+  <FundamentalType id="_12" name="void" size="[0-9]+" align="[0-9]+"/>
+  <Method id="_13" name="f" returns="_12" context="_9" access="public" location="f1:9" file="f1" line="9" virtual="1" overrides="_28" mangled="[^"]+" attributes="override"/>
+  <Method id="_14" name="f" returns="_12" context="_10" access="public" location="f1:14" file="f1" line="14" virtual="1" overrides="_28" mangled="[^"]+" attributes="override"/>
+  <ReferenceType id="_15" type="_1" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_16" type="_1c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_1c" type="_1" const="1"/>
+  <Field id="_17" name="l" type="_11" context="_9" access="public" location="f1:8" file="f1" line="8" offset="[0-9]+"/>
+  <OperatorMethod id="_18" name="=" returns="_29" context="_9" access="public" location="f1:6" file="f1" line="6" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_30" location="f1:6" file="f1" line="6"/>
+  </OperatorMethod>
+  <Destructor id="_19" name="Left" context="_9" access="public" location="f1:6" file="f1" line="6" inline="1" artificial="1"/>
+  <Constructor id="_20" name="Left" context="_9" access="public" location="f1:6" file="f1" line="6" inline="1" artificial="1"/>
+  <Constructor id="_21" name="Left" context="_9" access="public" location="f1:6" file="f1" line="6" inline="1" artificial="1">
+    <Argument type="_30" location="f1:6" file="f1" line="6"/>
+  </Constructor>
+  <Struct id="_22" name="Virtual" context="_2" location="f1:1" file="f1" line="1" members="_28 _31 _32 _33 _34 _35" size="[0-9]+" align="[0-9]+"/>
+  <Field id="_23" name="r" type="_11" context="_10" access="public" location="f1:13" file="f1" line="13" offset="[0-9]+"/>
+  <OperatorMethod id="_24" name="=" returns="_36" context="_10" access="public" location="f1:11" file="f1" line="11" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_37" location="f1:11" file="f1" line="11"/>
+  </OperatorMethod>
+  <Destructor id="_25" name="Right" context="_10" access="public" location="f1:11" file="f1" line="11" inline="1" artificial="1"/>
+  <Constructor id="_26" name="Right" context="_10" access="public" location="f1:11" file="f1" line="11" inline="1" artificial="1"/>
+  <Constructor id="_27" name="Right" context="_10" access="public" location="f1:11" file="f1" line="11" inline="1" artificial="1">
+    <Argument type="_37" location="f1:11" file="f1" line="11"/>
+  </Constructor>
+  <Method id="_28" name="f" returns="_12" context="_22" access="public" location="f1:4" file="f1" line="4" virtual="1" mangled="[^"]+"/>
+  <ReferenceType id="_29" type="_9" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_30" type="_9c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_9c" type="_9" const="1"/>
+  <Field id="_31" name="v" type="_11" context="_22" access="public" location="f1:3" file="f1" line="3" offset="[0-9]+"/>
+  <OperatorMethod id="_32" name="=" returns="_38" context="_22" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_39" location="f1:1" file="f1" line="1"/>
+  </OperatorMethod>
+  <Destructor id="_33" name="Virtual" context="_22" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1"/>
+  <Constructor id="_34" name="Virtual" context="_22" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1"/>
+  <Constructor id="_35" name="Virtual" context="_22" access="public" location="f1:1" file="f1" line="1" inline="1" artificial="1">
+    <Argument type="_39" location="f1:1" file="f1" line="1"/>
+  </Constructor>
+  <ReferenceType id="_36" type="_10" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_37" type="_10c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_10c" type="_10" const="1"/>
+  <ReferenceType id="_38" type="_22" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_39" type="_22c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_22c" type="_22" const="1"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Class-virtual-base-offset.cxx"/>
+</GCC_XML>$

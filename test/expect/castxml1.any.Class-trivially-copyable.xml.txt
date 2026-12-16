@@ -1,3 +1,34 @@
-<Struct [^>]*name="Defaulted" [^>]*trivially_copyable="1"[^>]*/>
-  <Struct [^>]*name="UserProvided" [^>]*trivially_copyable="0"[^>]*/>
-  <Struct [^>]*name="Forward" context="[^"]*" location="[^"]*" file="[^"]*" line="[0-9]+" incomplete="1"/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7"/>
+  <Struct id="_3" name="Defaulted" context="_1" location="f1:2" file="f1" line="2" trivially_copyable="1" members="_8 _9 _10 _11" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_4" name="UserProvided" context="_1" location="f1:7" file="f1" line="7" trivially_copyable="0" members="_12 _13 _14 _15" size="[0-9]+" align="[0-9]+"/>
+  <Struct id="_5" name="Forward" context="_1" location="f1:12" file="f1" line="12" incomplete="1"/>
+  <Unimplemented id="_6" kind="StaticAssert"/>
+  <Unimplemented id="_7" kind="StaticAssert"/>
+  <Field id="_8" name="n" type="_16" context="_3" access="public" location="f1:4" file="f1" line="4" offset="0"/>
+  <Constructor id="_9" name="Defaulted" context="_3" access="public" location="f1:5" file="f1" line="5" constexpr="1" inline="1">
+    <Argument type="_17" location="f1:5" file="f1" line="5"/>
+  </Constructor>
+  <OperatorMethod id="_10" name="=" returns="_18" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_17" location="f1:2" file="f1" line="2"/>
+  </OperatorMethod>
+  <Destructor id="_11" name="Defaulted" context="_3" access="public" location="f1:2" file="f1" line="2" inline="1" artificial="1"/>
+  <Field id="_12" name="n" type="_16" context="_4" access="public" location="f1:9" file="f1" line="9" offset="0"/>
+  <Constructor id="_13" name="UserProvided" context="_4" access="public" location="f1:10" file="f1" line="10" inline="1">
+    <Argument type="_19" location="f1:10" file="f1" line="10"/>
+  </Constructor>
+  <OperatorMethod id="_14" name="=" returns="_20" context="_4" access="public" location="f1:7" file="f1" line="7" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_19" location="f1:7" file="f1" line="7"/>
+  </OperatorMethod>
+  <Destructor id="_15" name="UserProvided" context="_4" access="public" location="f1:7" file="f1" line="7" inline="1" artificial="1"/>
+  <FundamentalType id="_16" name="int" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_17" type="_3c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_3c" type="_3" const="1"/>
+  <ReferenceType id="_18" type="_3" size="[0-9]+" align="[0-9]+"/>
+  <ReferenceType id="_19" type="_4c" size="[0-9]+" align="[0-9]+"/>
+  <CvQualifiedType id="_4c" type="_4" const="1"/>
+  <ReferenceType id="_20" type="_4" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Class-trivially-copyable.cxx"/>
+</CastXML>$

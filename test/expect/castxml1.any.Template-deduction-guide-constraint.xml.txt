@@ -1,5 +1,29 @@
-  <DeductionGuide[^>]* name="Box"[^>]* explicit_condition="sizeof\(T\) &gt; 1">
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7"/>
+  <Concept id="_3" name="Small" context="_1" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Constraint expression="sizeof\(T\) &lt;= 4"/>
+  </Concept>
+  <ClassTemplate id="_4" name="Box" context="_1" location="f1:3" file="f1" line="3">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Method name="Box" kind="constructor" access="public" type_spelling="void \(T\)">
+      <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    </Method>
+  </ClassTemplate>
+  <FunctionTemplate id="_5" name="&lt;deduction guide for Box&gt;" context="_1" location="f1:3" file="f1" line="3" type_spelling="auto \(T\) -&gt; start::Box&lt;T&gt;" canonical_type="start::Box&lt;T&gt; \(type-parameter-0-0\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
-    <Constraint expression="Small&lt;T&gt;" position="template-head" concepts="_[0-9]+"/>
+  </FunctionTemplate>
+  <FunctionTemplate id="_6" name="&lt;deduction guide for Box&gt;" context="_1" location="f1:3" file="f1" line="3" type_spelling="auto \(start::Box&lt;T&gt;\) -&gt; start::Box&lt;T&gt;" canonical_type="start::Box&lt;T&gt; \(start::Box&lt;T&gt;\)">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="start::Box&lt;T&gt;"/>
+  </FunctionTemplate>
+  <DeductionGuide id="_7" name="Box" context="_1" location="f1:6" file="f1" line="6" template="_4" type_spelling="auto \(T\) -&gt; Box&lt;T&gt;" canonical_type="start::Box&lt;type-parameter-0-0&gt; \(type-parameter-0-0\)" explicit_condition="sizeof\(T\) &gt; 1">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
+    <Constraint expression="Small&lt;T&gt;" position="template-head" concepts="_3"/>
   </DeductionGuide>
+  <Namespace id="_2" name="::"/>
+  <File id="f1" name=".*/test/input/Template-deduction-guide-constraint.cxx"/>
+</CastXML>$

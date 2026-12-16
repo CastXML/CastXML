@@ -1,7 +1,21 @@
-  <DeductionGuide[^>]* name="Box"[^>]* template="_[0-9]+" type_spelling="auto \(int\) -&gt; Box&lt;long&gt;" canonical_type="start::Box&lt;long&gt; \(int\)" explicit="1">
-    <Argument type_spelling="int"[^>]*/>
+^<\?xml version="1.0"\?>
+<CastXML[^>]*>
+  <ClassTemplate id="_1" name="Box" context="_5" location="f1:2" file="f1" line="2">
+    <TemplateParameter kind="type" name="T" declaration="class T"/>
+    <Method name="Box" kind="constructor" access="public" type_spelling="void \(int\)">
+      <Argument type_spelling="int" type="_6"/>
+    </Method>
+  </ClassTemplate>
+  <DeductionGuide id="_2" name="Box" context="_5" location="f1:5" file="f1" line="5" template="_1" type_spelling="auto \(int\) -&gt; Box&lt;long&gt;" canonical_type="start::Box&lt;long&gt; \(int\)" explicit="1">
+    <Argument type_spelling="int" type="_6"/>
   </DeductionGuide>
-  <DeductionGuide[^>]* name="Box"[^>]* template="_[0-9]+" type_spelling="auto \(U \*\) -&gt; Box&lt;U&gt;" canonical_type="(start::)?Box&lt;type-parameter-0-0&gt; \(type-parameter-0-0 \*\)">
+  <DeductionGuide id="_3" name="Box" context="_5" location="f1:6" file="f1" line="6" template="_1" type_spelling="auto \(U \*\) -&gt; Box&lt;U&gt;" canonical_type="start::Box&lt;type-parameter-0-0&gt; \(type-parameter-0-0 \*\)">
     <TemplateParameter kind="type" name="U" declaration="class U"/>
     <Argument type_spelling="U \*"/>
   </DeductionGuide>
+  <Struct id="_4" name="Box&lt;long&gt;" context="_5" location="f1:2" file="f1" line="2" incomplete="1"/>
+  <Namespace id="_5" name="start" context="_7"/>
+  <FundamentalType id="_6" name="int" size="[0-9]+" align="[0-9]+"/>
+  <Namespace id="_7" name="::"/>
+  <File id="f1" name=".*/test/input/Template-deduction-guides.cxx"/>
+</CastXML>$
