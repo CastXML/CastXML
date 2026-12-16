@@ -1,7 +1,7 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4"/>
-  <ClassTemplate id="_3" name="X" context="_1" location="f1:2" file="f1" line="2">
+  <ClassTemplate id="_3" name="X" context="_1" location="f1:3" file="f1" line="3">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Method name="f" access="public" type_spelling="void \(int\)">
       <Argument type_spelling="int" type="_5"/>
@@ -28,7 +28,7 @@
       <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
     </Method>
   </ClassTemplate>
-  <FunctionTemplate id="_4" name="identity" context="_1" location="f1:15" file="f1" line="15" type_spelling="T \(T\)" canonical_type="[^"]+" constexpr="1">
+  <FunctionTemplate id="_4" name="identity" context="_1" location="f1:21" file="f1" line="21" type_spelling="T \(T\)" canonical_type="[^"]+" constexpr="1">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T" parameter_depth="0" parameter_index="0"/>
   </FunctionTemplate>

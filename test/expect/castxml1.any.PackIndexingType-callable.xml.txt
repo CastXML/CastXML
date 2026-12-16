@@ -1,24 +1,24 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
-  <Function id="_1" name="first" returns="_3" context="_4" location="f1:14" file="f1" line="14" mangled="[^"]+"/>
-  <Function id="_2" name="second" returns="_5" context="_4" location="f1:15" file="f1" line="15" mangled="[^"]+"/>
-  <Typedef id="_3" name="First" type="_6" context="_4" location="f1:11" file="f1" line="11"/>
-  <Typedef id="_5" name="Second" type="_7" context="_4" location="f1:12" file="f1" line="12"/>
+  <Function id="_1" name="first" returns="_3" context="_4" location="f1:17" file="f1" line="17" mangled="[^"]+"/>
+  <Function id="_2" name="second" returns="_5" context="_4" location="f1:18" file="f1" line="18" mangled="[^"]+"/>
+  <Typedef id="_3" name="First" type="_6" context="_4" location="f1:14" file="f1" line="14"/>
+  <Typedef id="_5" name="Second" type="_7" context="_4" location="f1:15" file="f1" line="15"/>
   <ReferenceType id="_6" type="_8" size="[0-9]+" align="[0-9]+"/>
   <RValueReferenceType id="_7" type="_9" size="[0-9]+" align="[0-9]+"/>
   <Namespace id="_4" name="::"/>
-  <Typedef id="_8" name="Table" type="_10" context="_4" location="f1:9" file="f1" line="9"/>
-  <Typedef id="_9" name="SelectedSecond" type="_11" context="_4" location="f1:7" file="f1" line="7"/>
+  <Typedef id="_8" name="Table" type="_10" context="_4" location="f1:12" file="f1" line="12"/>
+  <Typedef id="_9" name="SelectedSecond" type="_11" context="_4" location="f1:10" file="f1" line="10"/>
   <ArrayType id="_10" min="0" max="1" type="_12"/>
   <PackIndexingType id="_11" type="_13"/>
-  <Typedef id="_12" name="SelectedFirst" type="_14" context="_4" location="f1:5" file="f1" line="5"/>
+  <Typedef id="_12" name="SelectedFirst" type="_14" context="_4" location="f1:8" file="f1" line="8"/>
   <PointerType id="_13" type="_15"/>
   <PackIndexingType id="_14" type="_16"/>
   <MethodType id="_15" basetype="_17" returns="_18" const="1" ref_qualifier="lvalue" noexcept="1">
     <Argument type="_19"/>
   </MethodType>
   <PointerType id="_16" type="_20"/>
-  <Struct id="_17" name="Owner" context="_4" location="f1:3" file="f1" line="3" trivially_copyable="1" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
+  <Struct id="_17" name="Owner" context="_4" location="f1:4" file="f1" line="4" trivially_copyable="1" size="[0-9]+" align="[0-9]+"( dsize="0")?/>
   <FundamentalType id="_18" name="int" size="[0-9]+" align="[0-9]+"/>
   <FundamentalType id="_19" name="char" size="[0-9]+" align="[0-9]+"/>
   <MethodType id="_20" basetype="_17" returns="_18" const="1" ref_qualifier="lvalue">

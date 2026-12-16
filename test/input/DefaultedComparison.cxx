@@ -1,10 +1,10 @@
 struct Member
 {
-  bool operator==(const Member&) const = delete;
+  bool operator==(Member const&) const = delete;
 };
 
 struct start
 {
   Member m;
-  bool operator==(const start&) const = default;
+  bool operator==(start const&) const = default;
 };

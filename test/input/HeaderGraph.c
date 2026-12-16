@@ -1,2 +1,5 @@
 int helper(void);
-int start(void) { return helper(); }
+int start(void)
+{
+  return helper();
+}

@@ -1,2 +1,3 @@
-template<class Public> struct start;
+template <class Public>
+struct start;
 #include "Template-redeclaration-detail.h"

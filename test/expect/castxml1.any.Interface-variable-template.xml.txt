@@ -1,25 +1,25 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7"/>
-  <Variable id="_3" name="width" type="_8c" template="_6" instantiation="explicit-specialization" canonical_name="start::width&lt;int, 2&gt;" init="7" initialized_value="7" initialized_value_kind="integer" context="_1" location="f1:4" file="f1" line="4" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
+  <Variable id="_3" name="width" type="_8c" template="_6" instantiation="explicit-specialization" canonical_name="start::width&lt;int, 2&gt;" init="7" initialized_value="7" initialized_value_kind="integer" context="_1" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
     <TemplateArgument spelling="int" type="_8"/>
     <TemplateArgument spelling="2"/>
   </Variable>
-  <Variable id="_4" name="width" type="_8c" template="_6" instantiation="implicit" canonical_name="start::width&lt;int \*, 4&gt;" selected_partial="_5" init="13" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
+  <Variable id="_4" name="width" type="_8c" template="_6" instantiation="implicit" canonical_name="start::width&lt;int \*, 4&gt;" selected_partial="_5" init="13" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
     <TemplateArgument spelling="int \*" type="_9"/>
     <TemplateArgument spelling="4"/>
   </Variable>
-  <Variable id="_5" name="width" type="_8c" template="_6" partial="1" init="13" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:3" file="f1" line="3">
+  <Variable id="_5" name="width" type="_8c" template="_6" partial="1" init="13" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:5" file="f1" line="5">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <TemplateParameter kind="non-type" name="N" type_spelling="int" declaration="int N"/>
     <TemplateArgument spelling="type-parameter-0-0 \*"/>
     <TemplateArgument spelling="value-parameter-0-1"/>
   </Variable>
-  <VarTemplate id="_6" name="width" context="_1" location="f1:2" file="f1" line="2" type_spelling="const int" canonical_type="const int" constexpr="1" init="N">
+  <VarTemplate id="_6" name="width" context="_1" location="f1:3" file="f1" line="3" type_spelling="const int" canonical_type="const int" constexpr="1" init="N">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <TemplateParameter kind="non-type" name="N" type_spelling="int" declaration="int N"/>
   </VarTemplate>
-  <Variable id="_7" name="selected" type="_8c" init="start::width" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:5" file="f1" line="5" mangled="[^"]+"/>
+  <Variable id="_7" name="selected" type="_8c" init="start::width" initialized_value="13" initialized_value_kind="integer" context="_1" location="f1:8" file="f1" line="8" mangled="[^"]+"/>
   <FundamentalType id="_8" name="int" size="[0-9]+" align="[0-9]+"/>
   <CvQualifiedType id="_8c" type="_8" const="1"/>
   <Namespace id="_2" name="::"/>

@@ -12,15 +12,30 @@ __attribute__((visibility("hidden"))) void private_symbol();
 __attribute__((weak)) int weak_symbol();
 #endif
 
-using Callback = int (CALL_ABI *)(int);
-struct Receiver {};
+using Callback = int(CALL_ABI*)(int);
+struct Receiver
+{
+};
 using DataPointer = int Receiver::*;
 using MethodPointer = void (Receiver::*)();
 struct Forward;
 using ForwardPointer = int Forward::*;
 
-struct Member { Member() noexcept(false); };
-struct NotNothrow { Member member; };
-struct Aggregate { int value; };
-struct NonAggregate { int value; NonAggregate() {} };
+struct Member
+{
+  Member() noexcept(false);
+};
+struct NotNothrow
+{
+  Member member;
+};
+struct Aggregate
+{
+  int value;
+};
+struct NonAggregate
+{
+  int value;
+  NonAggregate() {}
+};
 }
