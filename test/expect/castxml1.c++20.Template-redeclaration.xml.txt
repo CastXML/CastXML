@@ -1,6 +1,6 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
-  <ClassTemplate id="_1" name="start" context="_2" location="f1:1" file="f1" line="1">
+  <ClassTemplate id="_1" name="start" context="_2" location="f1:2" file="f1" line="2">
     <TemplateParameter kind="type" name="Internal" declaration="class Internal = int" default="int" default_type="_3"/>
   </ClassTemplate>
   <Namespace id="_2" name="::"/>

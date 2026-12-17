@@ -1,7 +1,19 @@
-template<class T> struct Box {};
-template<class T> struct Box<T*> {};
-template<class T> struct Box<T const&> {};
-template<> struct Box<char> {};
+template <class T>
+struct Box
+{
+};
+template <class T>
+struct Box<T*>
+{
+};
+template <class T>
+struct Box<T const&>
+{
+};
+template <>
+struct Box<char>
+{
+};
 
 namespace start {
 using Selected = Box<int*>;

@@ -7,16 +7,16 @@
   <Variable id="_6" name="equivalent" type="_14c" init="1. / 10." initialized_float_format="ieee-binary64" initialized_float_bits="3FB999999999999A" context="_1" location="f1:5" file="f1" line="5" mangled="[^"]+"/>
   <Variable id="_7" name="message" type="_15c" init="&quot;A\\000\\377B&quot;" initialized_bytes="4100ff420000" context="_1" location="f1:6" file="f1" line="6" mangled="[^"]+"/>
   <Variable id="_8" name="mutable_text" type="_16" init="&quot;A\\000B&quot;" context="_1" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+"/>
-  <Variable id="_9" name="amount" type="_14c" template="_10" instantiation="explicit-specialization" canonical_name="start::amount&lt;int&gt;" init="0.25" initialized_float_format="ieee-binary64" initialized_float_bits="3FD0000000000000" context="_1" location="f1:10" file="f1" line="10" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
+  <Variable id="_9" name="amount" type="_14c" template="_10" instantiation="explicit-specialization" canonical_name="start::amount&lt;int&gt;" init="0.25" initialized_float_format="ieee-binary64" initialized_float_bits="3FD0000000000000" context="_1" location="f1:12" file="f1" line="12" language_linkage="C\+\+" visibility="default" symbol="[^"]+" mangled="[^"]+">
     <TemplateArgument spelling="int" type="_17"/>
   </Variable>
-  <VarTemplate id="_10" name="amount" context="_1" location="f1:9" file="f1" line="9" type_spelling="const double" canonical_type="const double" constexpr="1" init="0.5" initialized_float_format="ieee-binary64" initialized_float_bits="3FE0000000000000">
+  <VarTemplate id="_10" name="amount" context="_1" location="f1:10" file="f1" line="10" type_spelling="const double" canonical_type="const double" constexpr="1" init="0.5" initialized_float_format="ieee-binary64" initialized_float_bits="3FE0000000000000">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
   </VarTemplate>
-  <VarTemplate id="_11" name="dependent" context="_1" location="f1:11" file="f1" line="11" type_spelling="const double" canonical_type="const double" constexpr="1" init="sizeof\(T\)">
+  <VarTemplate id="_11" name="dependent" context="_1" location="f1:14" file="f1" line="14" type_spelling="const double" canonical_type="const double" constexpr="1" init="sizeof\(T\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
   </VarTemplate>
-  <VarTemplate id="_12" name="label" context="_1" location="f1:12" file="f1" line="12" type_spelling="const char\[5\]" canonical_type="const char\[5\]" constexpr="1" init="&quot;X\\000Y&quot;" initialized_bytes="5800590000">
+  <VarTemplate id="_12" name="label" context="_1" location="f1:16" file="f1" line="16" type_spelling="const char\[5\]" canonical_type="const char\[5\]" constexpr="1" init="&quot;X\\000Y&quot;" initialized_bytes="5800590000">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
   </VarTemplate>
   <FundamentalType id="_13" name="float" size="[0-9]+" align="[0-9]+"/>

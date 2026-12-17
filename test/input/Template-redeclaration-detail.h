@@ -1,1 +1,4 @@
-template<class Internal = int> struct start {};
+template <class Internal = int>
+struct start
+{
+};

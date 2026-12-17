@@ -7,17 +7,17 @@
   </Function>
   <FunctionBody function="_4" location="f1:5" file="f1" line="5">
   </FunctionBody>
-  <Variable id="_5" name="slot" type="_12" init="&amp;start::handler" context="_1" location="f1:6" file="f1" line="6" mangled="[^"]+"/>
+  <Variable id="_5" name="slot" type="_12" init="&amp;start::handler" context="_1" location="f1:9" file="f1" line="9" mangled="[^"]+"/>
   <CallbackBinding function="_4" slot="_5"/>
-  <Function id="_6" name="register_slot" returns="_13" context="_1" location="f1:7" file="f1" line="7" mangled="[^"]+">
-    <Argument name="cb" type="_12" location="f1:7" file="f1" line="7"/>
+  <Function id="_6" name="register_slot" returns="_13" context="_1" location="f1:10" file="f1" line="10" mangled="[^"]+">
+    <Argument name="cb" type="_12" location="f1:10" file="f1" line="10"/>
   </Function>
-  <Struct id="_7" name="Object" context="_1" location="f1:9" file="f1" line="9" trivially_copyable="0" members="_14 _15 _16 _17 _18 _19 _20" size="[0-9]+" align="[0-9]+"/>
-  <Function id="_8" name="entry" returns="_11" context="_1" location="f1:14" file="f1" line="14" mangled="[^"]+">
-    <Argument name="object" type="_21" location="f1:14" file="f1" line="14"/>
-    <Argument name="callback" type="_12" location="f1:14" file="f1" line="14"/>
+  <Struct id="_7" name="Object" context="_1" location="f1:12" file="f1" line="12" trivially_copyable="0" members="_14 _15 _16 _17 _18 _19 _20" size="[0-9]+" align="[0-9]+"/>
+  <Function id="_8" name="entry" returns="_11" context="_1" location="f1:18" file="f1" line="18" mangled="[^"]+">
+    <Argument name="object" type="_21" location="f1:18" file="f1" line="18"/>
+    <Argument name="callback" type="_12" location="f1:18" file="f1" line="18"/>
   </Function>
-  <FunctionBody function="_8" location="f1:14" file="f1" line="14">
+  <FunctionBody function="_8" location="f1:18" file="f1" line="18">
     <TypeUse type="_7"/>
     <Call kind="constructor" target="_14"/>
     <Call kind="direct" target="_22"/>
@@ -36,35 +36,35 @@
     <Call kind="indirect" parameter="1"/>
     <Call kind="indirect" target="_5"/>
   </FunctionBody>
-  <FunctionTemplate id="_9" name="pattern" context="_1" location="f1:23" file="f1" line="23" type_spelling="int \(T &amp;\)" canonical_type="int \(type-parameter-0-0 &amp;\)">
+  <FunctionTemplate id="_9" name="pattern" context="_1" location="f1:28" file="f1" line="28" type_spelling="int \(T &amp;\)" canonical_type="int \(type-parameter-0-0 &amp;\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T &amp;"/>
   </FunctionTemplate>
-  <FunctionBody function="_9" location="f1:23" file="f1" line="23">
+  <FunctionBody function="_9" location="f1:28" file="f1" line="28">
     <Call kind="dependent"/>
   </FunctionBody>
-  <Function id="_10" name="empty" returns="_11" context="_1" location="f1:28" file="f1" line="28" mangled="[^"]+"/>
-  <FunctionBody function="_10" location="f1:28" file="f1" line="28">
+  <Function id="_10" name="empty" returns="_11" context="_1" location="f1:33" file="f1" line="33" mangled="[^"]+"/>
+  <FunctionBody function="_10" location="f1:33" file="f1" line="33">
   </FunctionBody>
   <FundamentalType id="_11" name="int" size="[0-9]+" align="[0-9]+"/>
   <PointerType id="_12" type="_23" size="[0-9]+" align="[0-9]+"/>
   <FundamentalType id="_13" name="void" size="[0-9]+" align="[0-9]+"/>
-  <Constructor id="_14" name="Object" context="_7" access="public" location="f1:10" file="f1" line="10" explicit="1">
-    <Argument type="_11" location="f1:10" file="f1" line="10"/>
+  <Constructor id="_14" name="Object" context="_7" access="public" location="f1:14" file="f1" line="14" explicit="1">
+    <Argument type="_11" location="f1:14" file="f1" line="14"/>
   </Constructor>
-  <Method id="_15" name="method" returns="_11" context="_7" access="public" location="f1:11" file="f1" line="11" virtual="1" mangled="[^"]+"/>
-  <OperatorMethod id="_16" name="=" returns="_21" context="_7" access="public" location="f1:9" file="f1" line="9" inline="1" artificial="1" mangled="[^"]+">
-    <Argument type="_24" location="f1:9" file="f1" line="9"/>
+  <Method id="_15" name="method" returns="_11" context="_7" access="public" location="f1:15" file="f1" line="15" virtual="1" mangled="[^"]+"/>
+  <OperatorMethod id="_16" name="=" returns="_21" context="_7" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_24" location="f1:12" file="f1" line="12"/>
   </OperatorMethod>
-  <OperatorMethod id="_17" name="=" returns="_21" context="_7" access="public" location="f1:9" file="f1" line="9" inline="1" artificial="1" mangled="[^"]+">
-    <Argument type="_25" location="f1:9" file="f1" line="9"/>
+  <OperatorMethod id="_17" name="=" returns="_21" context="_7" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1" mangled="[^"]+">
+    <Argument type="_25" location="f1:12" file="f1" line="12"/>
   </OperatorMethod>
-  <Destructor id="_18" name="Object" context="_7" access="public" location="f1:9" file="f1" line="9" inline="1" artificial="1"/>
-  <Constructor id="_19" name="Object" context="_7" access="public" location="f1:9" file="f1" line="9" inline="1" artificial="1">
-    <Argument type="_24" location="f1:9" file="f1" line="9"/>
+  <Destructor id="_18" name="Object" context="_7" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1"/>
+  <Constructor id="_19" name="Object" context="_7" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1">
+    <Argument type="_24" location="f1:12" file="f1" line="12"/>
   </Constructor>
-  <Constructor id="_20" name="Object" context="_7" access="public" location="f1:9" file="f1" line="9" inline="1" artificial="1">
-    <Argument type="_25" location="f1:9" file="f1" line="9"/>
+  <Constructor id="_20" name="Object" context="_7" access="public" location="f1:12" file="f1" line="12" inline="1" artificial="1">
+    <Argument type="_25" location="f1:12" file="f1" line="12"/>
   </Constructor>
   <ReferenceType id="_21" type="_7" size="[0-9]+" align="[0-9]+"/>
   <ReferenceType id="_24" type="_7c" size="[0-9]+" align="[0-9]+"/>

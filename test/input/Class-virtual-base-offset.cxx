@@ -13,7 +13,9 @@ struct Right : virtual Virtual
   int r;
   void f() override;
 };
-struct start : Left, Right
+struct start
+  : Left
+  , Right
 {
   int d;
   void f() override;

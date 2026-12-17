@@ -1,6 +1,6 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
-  <Struct id="_1" name="start" context="_2" location="f1:3" file="f1" line="3" trivially_copyable="0" aggregate="0" members="_3 _4 _5 _6 _7 _8 _9 _10" bases="_11 _12" size="128" align="64">
+  <Struct id="_1" name="start" context="_2" location="f1:9" file="f1" line="9" trivially_copyable="0" aggregate="0" members="_3 _4 _5 _6 _7 _8 _9 _10" bases="_11 _12" size="128" align="64">
     <Base type="_11" access="public" virtual="0" offset="0"/>
     <Base type="_12" access="public" virtual="0" offset="8"/>
     <VTable abi="microsoft" index="0" address_point="1">
@@ -15,21 +15,21 @@
       <VTableSlot index="1" kind="function" target="_4"/>
     </VTable>
   </Struct>
-  <Method id="_3" name="clone" returns="_13" context="_1" access="public" location="f1:4" file="f1" line="4" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" overrides="_14" calling_convention="cdecl" mangled="[^"]+" attributes="override"/>
-  <Method id="_4" name="copy" returns="_13" context="_1" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" overrides="_15" calling_convention="cdecl" mangled="[^"]+" attributes="override"/>
-  <OperatorMethod id="_5" name="=" returns="_16" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument type="_17" location="f1:3" file="f1" line="3"/>
+  <Method id="_3" name="clone" returns="_13" context="_1" access="public" location="f1:13" file="f1" line="13" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" overrides="_14" calling_convention="cdecl" mangled="[^"]+" attributes="override"/>
+  <Method id="_4" name="copy" returns="_13" context="_1" access="public" location="f1:14" file="f1" line="14" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" overrides="_15" calling_convention="cdecl" mangled="[^"]+" attributes="override"/>
+  <OperatorMethod id="_5" name="=" returns="_16" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_17" location="f1:9" file="f1" line="9"/>
   </OperatorMethod>
-  <OperatorMethod id="_6" name="=" returns="_16" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument type="_18" location="f1:3" file="f1" line="3"/>
+  <OperatorMethod id="_6" name="=" returns="_16" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_18" location="f1:9" file="f1" line="9"/>
   </OperatorMethod>
-  <Destructor id="_7" name="start" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
-  <Constructor id="_8" name="start" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
-  <Constructor id="_9" name="start" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
-    <Argument type="_17" location="f1:3" file="f1" line="3"/>
+  <Destructor id="_7" name="start" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_8" name="start" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_9" name="start" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_17" location="f1:9" file="f1" line="9"/>
   </Constructor>
-  <Constructor id="_10" name="start" context="_1" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
-    <Argument type="_18" location="f1:3" file="f1" line="3"/>
+  <Constructor id="_10" name="start" context="_1" access="public" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_18" location="f1:9" file="f1" line="9"/>
   </Constructor>
   <Struct id="_11" name="Left" context="_2" location="f1:1" file="f1" line="1" trivially_copyable="0" aggregate="0" members="_14 _19 _20 _21 _22 _23 _24" size="[0-9]+" align="[0-9]+">
     <VTable abi="microsoft" index="0" address_point="1">
@@ -38,7 +38,7 @@
       <VTableSlot index="0" kind="function" target="_14"/>
     </VTable>
   </Struct>
-  <Struct id="_12" name="Right" context="_2" location="f1:2" file="f1" line="2" trivially_copyable="0" aggregate="0" members="_15 _25 _26 _27 _28 _29 _30" size="[0-9]+" align="[0-9]+">
+  <Struct id="_12" name="Right" context="_2" location="f1:5" file="f1" line="5" trivially_copyable="0" aggregate="0" members="_15 _25 _26 _27 _28 _29 _30" size="[0-9]+" align="[0-9]+">
     <VTable abi="microsoft" index="0" address_point="1">
       <AddressPoint offset="0" type="_12"/>
       <VTableSlot index="-1" kind="rtti" target="_12"/>
@@ -46,8 +46,8 @@
     </VTable>
   </Struct>
   <PointerType id="_13" type="_1" size="[0-9]+" align="[0-9]+"/>
-  <Method id="_14" name="clone" returns="_31" context="_11" access="public" location="f1:1" file="f1" line="1" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" calling_convention="cdecl" mangled="[^"]+"/>
-  <Method id="_15" name="copy" returns="_32" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" calling_convention="cdecl" mangled="[^"]+"/>
+  <Method id="_14" name="clone" returns="_31" context="_11" access="public" location="f1:3" file="f1" line="3" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" calling_convention="cdecl" mangled="[^"]+"/>
+  <Method id="_15" name="copy" returns="_32" context="_12" access="public" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol="[^"]+" virtual="1" calling_convention="cdecl" mangled="[^"]+"/>
   <ReferenceType id="_16" type="_1" size="[0-9]+" align="[0-9]+"/>
   <ReferenceType id="_17" type="_1c" size="[0-9]+" align="[0-9]+"/>
   <CvQualifiedType id="_1c" type="_1" const="1"/>
@@ -66,19 +66,19 @@
   <Constructor id="_24" name="Left" context="_11" access="public" location="f1:1" file="f1" line="1" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
     <Argument type="_35" location="f1:1" file="f1" line="1"/>
   </Constructor>
-  <OperatorMethod id="_25" name="=" returns="_36" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument type="_37" location="f1:2" file="f1" line="2"/>
+  <OperatorMethod id="_25" name="=" returns="_36" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_37" location="f1:5" file="f1" line="5"/>
   </OperatorMethod>
-  <OperatorMethod id="_26" name="=" returns="_36" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument type="_38" location="f1:2" file="f1" line="2"/>
+  <OperatorMethod id="_26" name="=" returns="_36" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument type="_38" location="f1:5" file="f1" line="5"/>
   </OperatorMethod>
-  <Destructor id="_27" name="Right" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
-  <Constructor id="_28" name="Right" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
-  <Constructor id="_29" name="Right" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
-    <Argument type="_37" location="f1:2" file="f1" line="2"/>
+  <Destructor id="_27" name="Right" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_28" name="Right" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1"/>
+  <Constructor id="_29" name="Right" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_37" location="f1:5" file="f1" line="5"/>
   </Constructor>
-  <Constructor id="_30" name="Right" context="_12" access="public" location="f1:2" file="f1" line="2" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
-    <Argument type="_38" location="f1:2" file="f1" line="2"/>
+  <Constructor id="_30" name="Right" context="_12" access="public" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol_variants="[^"]+" inline="1" artificial="1" calling_convention="cdecl" effective_noexcept="1">
+    <Argument type="_38" location="f1:5" file="f1" line="5"/>
   </Constructor>
   <PointerType id="_31" type="_11" size="[0-9]+" align="[0-9]+"/>
   <PointerType id="_32" type="_12" size="[0-9]+" align="[0-9]+"/>

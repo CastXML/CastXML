@@ -2,14 +2,14 @@
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7 _8"/>
   <Function id="_3" name="compute" returns="_9" context="_1" location="f1:2" file="f1" line="2" constexpr="1" inline="1" mangled="[^"]+"/>
-  <Variable id="_4" name="width" type="_9c" init="start::compute\(\)" initialized_value="-32" initialized_value_kind="integer" context="_1" location="f1:3" file="f1" line="3" mangled="[^"]+"/>
-  <Variable id="_5" name="enabled" type="_10c" init="start::width &lt; 0" initialized_value="1" initialized_value_kind="bool" context="_1" location="f1:4" file="f1" line="4" mangled="[^"]+"/>
-  <Enumeration id="_6" name="Code" type="_11" context="_1" location="f1:5" file="f1" line="5" scoped="1" size="[0-9]+" align="[0-9]+">
+  <Variable id="_4" name="width" type="_9c" init="start::compute\(\)" initialized_value="-32" initialized_value_kind="integer" context="_1" location="f1:6" file="f1" line="6" mangled="[^"]+"/>
+  <Variable id="_5" name="enabled" type="_10c" init="start::width &lt; 0" initialized_value="1" initialized_value_kind="bool" context="_1" location="f1:7" file="f1" line="7" mangled="[^"]+"/>
+  <Enumeration id="_6" name="Code" type="_11" context="_1" location="f1:8" file="f1" line="8" scoped="1" size="[0-9]+" align="[0-9]+">
     <EnumValue name="Value" init="18446744073709551615"/>
   </Enumeration>
-  <Variable id="_7" name="code" type="_6c" init="start::Code::Value" initialized_value="18446744073709551615" initialized_value_kind="enum" context="_1" location="f1:6" file="f1" line="6" mangled="[^"]+"/>
+  <Variable id="_7" name="code" type="_6c" init="start::Code::Value" initialized_value="18446744073709551615" initialized_value_kind="enum" context="_1" location="f1:12" file="f1" line="12" mangled="[^"]+"/>
   <CvQualifiedType id="_6c" type="_6" const="1"/>
-  <Variable id="_8" name="changing" type="_9" init="3" context="_1" location="f1:7" file="f1" line="7" mangled="[^"]+"/>
+  <Variable id="_8" name="changing" type="_9" init="3" context="_1" location="f1:13" file="f1" line="13" mangled="[^"]+"/>
   <FundamentalType id="_9" name="int" size="[0-9]+" align="[0-9]+"/>
   <CvQualifiedType id="_9c" type="_9" const="1"/>
   <FundamentalType id="_10" name="bool" size="[0-9]+" align="[0-9]+"/>

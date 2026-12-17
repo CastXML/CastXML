@@ -2,30 +2,30 @@
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6 _7 _8 _9 _10 _11 _12"/>
   <Struct id="_3" name="Event" context="_1" location="f1:2" file="f1" line="2" incomplete="1"/>
-  <FunctionTemplate id="_4" name="first" context="_1" location="f1:4" file="f1" line="4" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) &gt; 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) &gt; 0\)">
+  <FunctionTemplate id="_4" name="first" context="_1" location="f1:5" file="f1" line="5" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) &gt; 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) &gt; 0\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T &amp;"/>
   </FunctionTemplate>
-  <Function id="_5" template="_4" instantiation="explicit-declaration" canonical_name="start::first&lt;start::Event&gt;" name="first" returns="_13" context="_1" location="f1:4" file="f1" line="4" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument name="value" type="_14" location="f1:4" file="f1" line="4"/>
+  <Function id="_5" template="_4" instantiation="explicit-declaration" canonical_name="start::first&lt;start::Event&gt;" name="first" returns="_13" context="_1" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument name="value" type="_14" location="f1:5" file="f1" line="5"/>
   </Function>
-  <FunctionTemplate id="_6" name="equivalent" context="_1" location="f1:5" file="f1" line="5" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) != 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) != 0\)">
+  <FunctionTemplate id="_6" name="equivalent" context="_1" location="f1:7" file="f1" line="7" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) != 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) != 0\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T &amp;"/>
   </FunctionTemplate>
-  <Function id="_7" template="_6" instantiation="explicit-declaration" canonical_name="start::equivalent&lt;start::Event&gt;" name="equivalent" returns="_15" context="_1" location="f1:5" file="f1" line="5" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
-    <Argument name="value" type="_16" location="f1:5" file="f1" line="5"/>
+  <Function id="_7" template="_6" instantiation="explicit-declaration" canonical_name="start::equivalent&lt;start::Event&gt;" name="equivalent" returns="_15" context="_1" location="f1:7" file="f1" line="7" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="1" mangled="[^"]+">
+    <Argument name="value" type="_16" location="f1:7" file="f1" line="7"/>
   </Function>
-  <FunctionTemplate id="_8" name="throwing" context="_1" location="f1:6" file="f1" line="6" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) == 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) == 0\)">
+  <FunctionTemplate id="_8" name="throwing" context="_1" location="f1:9" file="f1" line="9" type_spelling="T &amp;&amp;\(T &amp;\) noexcept\(sizeof\(T \*\) == 0\)" canonical_type="type-parameter-0-0 &amp;&amp;\(type-parameter-0-0 &amp;\) noexcept\(sizeof\(T \*\) == 0\)">
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <Argument type_spelling="T &amp;"/>
   </FunctionTemplate>
-  <Function id="_9" template="_8" instantiation="explicit-declaration" canonical_name="start::throwing&lt;start::Event&gt;" name="throwing" returns="_17" context="_1" location="f1:6" file="f1" line="6" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="0" mangled="[^"]+">
-    <Argument name="value" type="_18" location="f1:6" file="f1" line="6"/>
+  <Function id="_9" template="_8" instantiation="explicit-declaration" canonical_name="start::throwing&lt;start::Event&gt;" name="throwing" returns="_17" context="_1" location="f1:9" file="f1" line="9" language_linkage="C\+\+" visibility="default" symbol="[^"]+" calling_convention="cdecl" effective_noexcept="0" mangled="[^"]+">
+    <Argument name="value" type="_18" location="f1:9" file="f1" line="9"/>
   </Function>
-  <Typedef id="_10" name="First" type="_19" context="_1" location="f1:12" file="f1" line="12"/>
-  <Typedef id="_11" name="Equivalent" type="_20" context="_1" location="f1:13" file="f1" line="13"/>
-  <Typedef id="_12" name="Throwing" type="_21" context="_1" location="f1:14" file="f1" line="14"/>
+  <Typedef id="_10" name="First" type="_19" context="_1" location="f1:15" file="f1" line="15"/>
+  <Typedef id="_11" name="Equivalent" type="_20" context="_1" location="f1:16" file="f1" line="16"/>
+  <Typedef id="_12" name="Throwing" type="_21" context="_1" location="f1:17" file="f1" line="17"/>
   <RValueReferenceType id="_13" type="_3" size="[0-9]+" align="[0-9]+"/>
   <ReferenceType id="_14" type="_3" size="[0-9]+" align="[0-9]+"/>
   <RValueReferenceType id="_15" type="_3" size="[0-9]+" align="[0-9]+"/>

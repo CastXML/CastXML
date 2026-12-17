@@ -5,8 +5,8 @@
     <Base type="_12" access="public" virtual="0" offset="16"/>
     <VirtualBase type="_13" offset="32"/>
   </Struct>
-  <Field id="_3" name="d" type="_14" context="_1" access="public" location="f1:18" file="f1" line="18" offset="[0-9]+"/>
-  <Method id="_4" name="f" returns="_15" context="_1" access="public" location="f1:19" file="f1" line="19" virtual="1" overrides="_16 _17" mangled="[^"]+" attributes="override"/>
+  <Field id="_3" name="d" type="_14" context="_1" access="public" location="f1:20" file="f1" line="20" offset="[0-9]+"/>
+  <Method id="_4" name="f" returns="_15" context="_1" access="public" location="f1:21" file="f1" line="21" virtual="1" overrides="_16 _17" mangled="[^"]+" attributes="override"/>
   <OperatorMethod id="_5" name="=" returns="_18" context="_1" access="public" location="f1:16" file="f1" line="16" inline="1" artificial="1" mangled="[^"]+">
     <Argument type="_19" location="f1:16" file="f1" line="16"/>
   </OperatorMethod>
