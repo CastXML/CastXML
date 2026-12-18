@@ -48,6 +48,10 @@ set(default_result 0)
 set(default_stdout "^$")
 set(default_stderr "^$")
 
+if(NOT deprecated)
+  string(REGEX REPLACE "(^|\n)warning: '--castxml-gccxml' is deprecated\.[^\n]*\n" "\\1" actual_stderr "${actual_stderr}")
+endif()
+
 foreach(o result stdout stderr ${maybe_xml})
   string(REGEX REPLACE "(^|\n)warning: unknown platform, assuming -mfloat-abi=soft\n" "\\1" actual_${o} "${actual_${o}}")
   string(REGEX REPLACE "\n+$" "" actual_${o} "${actual_${o}}")
