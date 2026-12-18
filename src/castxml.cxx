@@ -132,6 +132,7 @@ int main(int argc_in, char const** argv_in)
     "    and must be '1'.\n"
     "\n"
     "  --castxml-gccxml\n"
+    "    Deprecated.  Use --castxml-output= instead.\n"
     "    Write gccxml-format output to <src>.xml or file named by '-o'\n"
     "    Use this option if you need an output similar to the one generated\n"
     "    by the legacy gccxml tool.\n"
@@ -162,6 +163,8 @@ int main(int argc_in, char const** argv_in)
     if (strcmp(argv[i], "--castxml-gccxml") == 0) {
       if (!opts.GccXml) {
         opts.GccXml = true;
+        std::cerr << "warning: '--castxml-gccxml' is deprecated.  "
+                     "Use --castxml-output= instead.\n";
       } else {
         /* clang-format off */
         std::cerr <<

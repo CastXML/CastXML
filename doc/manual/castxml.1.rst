@@ -54,6 +54,9 @@ Remaining options are given to the internal Clang compiler.
   and must be ``1``.
 
 ``--castxml-gccxml``
+  Deprecated.  Support for `gccxml`_ output will be removed in CastXML 1.0.
+  Use ``--castxml-output=`` instead.
+
   Generate XML output in a format close to that of `gccxml`_.
   Write output to ``<src>.xml`` or file named by ``-o``.
   The gccxml format does not support Clang language modes other than

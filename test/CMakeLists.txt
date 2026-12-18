@@ -394,6 +394,10 @@ castxml_test_cmd(cc-paren-unbalanced --castxml-cc-gnu "(")
 castxml_test_cmd(cc-twice --castxml-cc-msvc cl --castxml-cc-gnu gcc)
 castxml_test_cmd(cc-unknown --castxml-cc-unknown cc)
 
+set(castxml_test_cmd_extra_arguments "-Ddeprecated=1")
+castxml_test_cmd(gccxml-deprecated --castxml-gccxml)
+unset(castxml_test_cmd_extra_arguments)
+
 castxml_test_cmd(gccxml-and-E --castxml-gccxml -E)
 castxml_test_cmd(castxml-and-E --castxml-output=1 -E)
 
