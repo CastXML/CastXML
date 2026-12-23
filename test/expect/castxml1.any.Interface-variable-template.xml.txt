@@ -13,7 +13,7 @@
     <TemplateParameter kind="type" name="T" declaration="class T"/>
     <TemplateParameter kind="non-type" name="N" type_spelling="int" declaration="int N"/>
     <TemplateArgument spelling="type-parameter-0-0 \*"/>
-    <TemplateArgument spelling="value-parameter-0-1"/>
+    <TemplateArgument spelling="(value-parameter-0-1|N)"/>
   </Variable>
   <VarTemplate id="_6" name="width" context="_1" location="f1:3" file="f1" line="3" type_spelling="const int" canonical_type="const int" constexpr="1" init="N">
     <TemplateParameter kind="type" name="T" declaration="class T"/>

@@ -2,8 +2,8 @@
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4"/>
   <Variable id="_3" name="literal" type="_5c" init="{1, 255}" initialized_bytes="01ff0000" context="_1" location="f1:2" file="f1" line="2" mangled="[^"]+"/>
-  <Variable id="_4" name="resource" type="_6c" init="{0, #embed &quot;Variable-initialized-bytes.txt&quot;
-, 255}" initialized_bytes="00414243ff000000" context="_1" location="f1:3" file="f1" line="3" mangled="[^"]+"/>
+  <Variable id="_4" name="resource" type="_6c" init="{0, (#embed &quot;Variable-initialized-bytes\.txt&quot;
+|65, 66, 67), 255}" initialized_bytes="00414243ff000000" context="_1" location="f1:3" file="f1" line="3" mangled="[^"]+"/>
   <ArrayType id="_5" min="0" max="3" type="_7"/>
   <CvQualifiedType id="_5c" type="_5" const="1"/>
   <ArrayType id="_6" min="0" max="7" type="_7"/>
