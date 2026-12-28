@@ -1,10 +1,10 @@
 ^<\?xml version="1.0"\?>
 <CastXML[^>]*>
   <Namespace id="_1" name="start" context="_2" members="_3 _4 _5 _6"/>
-  <TypeAliasTemplate id="_3" name="First" context="_1" location="f1:9" file="f1" line="9" type_spelling="T...\[0\]" canonical_type="type-parameter-0-0...\[0\]" type="_7">
+  <TypeAliasTemplate id="_3" name="First" context="_1" location="f1:9" file="f1" line="9" type_spelling="T...\[0\]" canonical_type="(type-parameter-0-0|T)\.\.\.\[0\]" type="_7">
     <TemplateParameter kind="type" name="T" pack="1" declaration="class ...T"/>
   </TypeAliasTemplate>
-  <FunctionTemplate id="_4" name="accept" context="_1" location="f1:11" file="f1" line="11" type_spelling="void \(T...\[0\]\)" canonical_type="void \(type-parameter-0-0...\[0\]\)">
+  <FunctionTemplate id="_4" name="accept" context="_1" location="f1:11" file="f1" line="11" type_spelling="void \(T...\[0\]\)" canonical_type="void \((type-parameter-0-0|T)\.\.\.\[0\]\)">
     <TemplateParameter kind="type" name="T" pack="1" declaration="class ...T"/>
     <Argument type_spelling="T...\[0\]" type="_8"/>
   </FunctionTemplate>
