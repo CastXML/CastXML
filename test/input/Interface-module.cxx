@@ -1,3 +1,6 @@
+module;
+#include "Interface-module-global.h"
+
 export module contract;
 export int direct();
 int internal();
@@ -10,3 +13,6 @@ export
   {
   };
 }
+
+module :private;
+int in_private_fragment();
