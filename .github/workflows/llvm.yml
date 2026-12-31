@@ -1,0 +1,57 @@
+name: LLVM compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [master, 'release-*']
+    tags: ['v*']
+  schedule:
+    - cron: '27 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: LLVM ${{ matrix.llvm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        llvm: ${{ fromJSON(github.event_name == 'pull_request' && '[16,17,18,19,21,23]' || '[14,15,16,17,18,19,20,21,22,23]') }}
+    env:
+      LLVM: ${{ matrix.llvm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install LLVM and Clang SDK
+        shell: bash
+        run: |
+          if (( LLVM >= 19 )); then
+            curl -fsSL --retry 3 https://apt.llvm.org/llvm-snapshot.gpg.key -o llvm.asc
+            echo '8b2a587ffd672c4687e7581dad4b2f6c1bb2ad6b480cd9771ba2ff48e0b8c75d  llvm.asc' | sha256sum -c -
+            sudo install -m 644 llvm.asc /usr/share/keyrings/llvm.asc
+            echo "deb [signed-by=/usr/share/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-$LLVM main" |
+              sudo tee /etc/apt/sources.list.d/llvm.list
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libxml2-utils \
+            "clang-$LLVM" "llvm-$LLVM-dev" "libclang-$LLVM-dev" "libclang-cpp$LLVM-dev"
+
+      - name: Build against the selected SDK
+        shell: bash
+        run: |
+          sdk="/usr/lib/llvm-$LLVM/lib/cmake"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_DIR="$sdk/llvm" -DClang_DIR="$sdk/clang" \
+            -DBUILD_TESTING=ON -DSPHINX_HTML=OFF -DSPHINX_MAN=OFF
+          cmake --build build --parallel 2
+          build/bin/castxml --version | tee version.txt
+          grep -F "clang version $LLVM." version.txt
+
+      - name: Run the full test suite
+        run: ctest --test-dir build --parallel 2 --no-tests=error --output-on-failure
