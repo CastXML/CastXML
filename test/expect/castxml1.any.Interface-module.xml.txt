@@ -1,4 +1,8 @@
-  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
+  <ModuleMember target="_[0-9]+" module="contract" fragment="global"/>
+  <Function[^>]* name="in_global_fragment"[^>]*>
+([^
+]*
+)*  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
   <Function[^>]* name="direct"[^>]*>
 ([^
 ]*
@@ -8,6 +12,10 @@
 ]*
 )*  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>
   <Namespace[^>]* name="nested"[^>]*>
+([^
+]*
+)*  <ModuleMember target="_[0-9]+" module="contract" fragment="private"/>
+  <Function[^>]* name="in_private_fragment"[^>]*>
 ([^
 ]*
 )*  <ModuleMember target="_[0-9]+" module="contract" exported="1"/>

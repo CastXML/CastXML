@@ -45,7 +45,7 @@ macro(castxml_test_output_common prefix ext std test)
   else()
     set(_castxml_input ${test})
   endif()
-  set(_castxml_expect ${prefix}.${std}.${test})
+  set(_castxml_expect ${castxml_test_output_expect} ${prefix}.${std}.${test})
   if("${std}" MATCHES "^gnu(.*)$")
     list(APPEND _castxml_expect ${prefix}.c${CMAKE_MATCH_1}.${test})
   endif()
@@ -809,7 +809,18 @@ endif()
 
 if(LLVM_VERSION_MAJOR GREATER_EQUAL 7)
   set(castxml_test_output_extra_arguments --castxml-interface=1)
+  # The destructor exception specification predates symbol variants.
+  set(symbol_variants "")
+  if(LLVM_VERSION_MAJOR GREATER_EQUAL 19)
+    set(symbol_variants [=[ symbol_variants="[^"]+"]=])
+  endif()
+  configure_file(expect/castxml1.any.Interface-destructor-noexcept.xml.txt.in
+                 expect/castxml1.any.Interface-destructor-noexcept.xml.txt @ONLY)
+  unset(symbol_variants)
+  set(castxml_test_output_expect
+    ${CMAKE_CURRENT_BINARY_DIR}/expect/castxml1.any.Interface-destructor-noexcept)
   castxml_test_output_castxml1_cxx11(Interface-destructor-noexcept)
+  unset(castxml_test_output_expect)
   unset(castxml_test_output_extra_arguments)
 endif()
 

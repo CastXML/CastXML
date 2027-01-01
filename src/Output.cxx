@@ -89,6 +89,26 @@ using optional = llvm::Optional<T>;
 namespace cx {
 using FileEntryRef = clang::FileEntryRef;
 using OptionalFileEntryRef = clang::OptionalFileEntryRef;
+
+bool isNamedModuleUnit(clang::Module const& module)
+{
+#  if LLVM_VERSION_MAJOR >= 18
+  return module.isNamedModuleUnit();
+#  elif LLVM_VERSION_MAJOR == 17
+  return module.isInterfaceOrPartition() || module.isModuleImplementation();
+#  else
+  return module.isInterfaceOrPartition();
+#  endif
+}
+
+bool isExplicitGlobalModule(clang::Module const& module)
+{
+#  if LLVM_VERSION_MAJOR >= 17
+  return module.isExplicitGlobalModule();
+#  else
+  return module.isGlobalModule();
+#  endif
+}
 }
 #elif LLVM_VERSION_MAJOR >= 12
 namespace cx {
@@ -2091,13 +2111,13 @@ void ASTVisitor::OutputDecl(clang::Decl const* d, DumpNode const* dn)
     if (owner && (owner->isGlobalModule() || owner->isPrivateModule())) {
       module = owner->getTopLevelModule();
     }
-    if (module && module->isNamedModuleUnit()) {
+    if (module && cx::isNamedModuleUnit(*module)) {
       this->OS << "  <ModuleMember target=\"_" << dn->Index << "\" module=\""
                << encodeXML(module->getFullModuleName()) << "\"";
       if (d->isInExportDeclContext()) {
         this->OS << " exported=\"1\"";
       }
-      if (owner->isExplicitGlobalModule()) {
+      if (cx::isExplicitGlobalModule(*owner)) {
         this->OS << " fragment=\"global\"";
       } else if (owner->isPrivateModule()) {
         this->OS << " fragment=\"private\"";
